@@ -4,6 +4,7 @@ import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
 import { validateEnv } from "./common";
 import { HealthModule } from "./modules/health/health.module";
+import { PrismaModule } from "./modules/prisma/prisma.module";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -36,6 +37,7 @@ const isProd = process.env.NODE_ENV === "production";
         redact: ["req.headers.authorization", "req.headers.cookie"],
       },
     }),
+    PrismaModule,
     HealthModule,
   ],
 })

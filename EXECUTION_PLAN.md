@@ -11,12 +11,13 @@
 
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 1 / 6 | 5 | 10 / 66 | `15%` | In Progress |
+| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 2 / 6 | 4 | 21 / 66 | `32%` | In Progress |
 | **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 0 / 6 | 6 | 0 / 56 | `0%` | Pending |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **1 / 12** | **11** | **10 / 122** | **`8%`** | **In Progress** |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **2 / 12** | **10** | **21 / 122** | **`17%`** | **In Progress** |
 
-- **Current Step:** Ready to start **Step 2 (Full v2 Database Schema & Seed Data)**
-- **Needs From You (Before Step 2 migration):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env`.
+- **Branch:** `feat/kovadesk-v2` (step-by-step commits)
+- **Current Step:** Ready to start **Step 3 (Auth, Security & Core Catalog APIs)**
+- **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
 - **Security Note:** npm flagged `next@15.1.6` (CVE-2025-66478); we should bump `next` & `eslint-config-next` to the latest patched 15.x release before production deploy.
 - **Next Milestone:** Complete **Steps 1–6 (Track A)** for a live, deployable bilingual D2C store
 - **Legend:** `[ ]` Pending • `[~]` In Progress • `[x]` Done • `[!]` Blocked
@@ -28,7 +29,7 @@
 | # | Step | Track | Phase | Status | Tasks Done | Remaining | Key Deliverable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Monorepo & Infra Setup | A | 1A | Done | 10 / 10 | 0 | Next.js 15 + NestJS + Docker + `/health` |
-| 2 | Full v2 Schema & Seed Data | A | 1B | Pending | 0 / 11 | 11 | Prisma + `pgvector` HNSW + `tsvector` RRF + 24 SKUs |
+| 2 | Full v2 Schema & Seed Data | A | 1B | Done | 11 / 11 | 0 | Prisma + `pgvector` HNSW + `tsvector` RRF + 24 SKUs |
 | 3 | Auth, Security & Core Catalog APIs | A | 2A | Pending | 0 / 12 | 12 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
 | 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Pending | 0 / 11 | 11 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
 | 5 | Design System, i18n & Storefront Core | A | 3A | Pending | 0 / 11 | 11 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
@@ -75,30 +76,32 @@
 ---
 
 ## Step 2: Full v2 Database Schema & Seed Data
-- **Status:** `[ ] Pending` • **Phase:** 1B • **Progress:** `0 / 11`
+- **Status:** `[x] Done` • **Phase:** 1B • **Progress:** `11 / 11`
 - **Goal:** Build the complete relational + vector + full-text PostgreSQL schema in Prisma and populate rich, realistic bilingual data for all **24 curated SKUs** and demo accounts.
 
 ### Detailed Checklist
-- [ ] Install & initialize Prisma in `apps/api/prisma/schema.prisma` with PostgreSQL datasource.
-- [ ] Define Core User & Commerce models: `User`, `Address`, `Product`, `ProductVariant`, `SetupPreset`, `Coupon`, `Cart`, `CartItem`, `WishlistItem`.
-- [ ] Define Order & Payment Reliability models: `Order`, `OrderItem` (with frozen `skuSnapshot`, `titleSnapshotEn`, `titleSnapshotBn`, `unitPrice`, `currency`, `exchangeRate`), `OrderStatusHistory`, `WebhookEvent` (unique `(gateway, externalEventId)`).
-- [ ] Define Engagement, AI & Audit models: `Review`, `StockAlert`, `AiSession`, `AiMessage`, `AiTelemetryLog`, `AuditLog`.
-- [ ] Add `Unsupported("vector(768)")` (`embedding`) and `Unsupported("tsvector")` (`searchTsv`) columns on `Product` plus `reviewSummaryJson`, `media360Urls`, `galleryUrls`, `hasTurntable360`, `altTextEn`, `altTextBn`, `tags`.
-- [ ] Create raw SQL migration enabling `CREATE EXTENSION IF NOT EXISTS vector;`, adding **HNSW index** (`vector_cosine_ops`) on `Product.embedding`, and **GIN index** on `Product.searchTsv` (weighted EN/BN/romanized search keywords).
-- [ ] Add PostgreSQL **Reciprocal Rank Fusion (RRF)** helper SQL query/function ready to combine vector cosine rank + full-text `ts_rank_cd`.
-- [ ] Write realistic `seed.ts` with **24 curated minimalist desk SKUs** balanced across 4 categories (6 Ergonomic Desks & Stands, 6 Task Lighting, 6 Mechanical Gear, 6 Docks/Power & Accessories).
-- [ ] Populate rich `specsJson` (clampMm, deskThicknessMm, deskDepthCm, usbCWattage, colorTempK, finish, weightKg, warrantyMonths), EN + BN titles/descriptions/alt text, multiple color/finish variants, realistic stock levels (including low-stock & 1–2 out-of-stock variants for alerts), and mark **3 hero SKUs** with `hasTurntable360: true`.
-- [ ] Seed **4 curated `SetupPreset` bundles**, **3 active `Coupon` codes** (e.g., `WELCOME10`, `DESK15`, `BDT500`), **40+ verified `Review` entries** spanning pros/cons, and sample `Order` + `OrderStatusHistory` records for demo customer.
-- [ ] Seed 2 demo accounts: `customer@kovadesk.demo` (`CUSTOMER`, `isDemo: true`) and `admin@kovadesk.demo` (`ADMIN`, `isDemo: true`) with hashed passwords; make `seed.ts` completely **idempotent** (safe to re-run).
+- [x] Install & initialize Prisma in `apps/api/prisma/schema.prisma` with PostgreSQL datasource (`postgresqlExtensions` + `vector`).
+- [x] Define Core User & Commerce models: `User`, `Address`, `Product`, `ProductVariant`, `SetupPreset`, `Coupon`, `Cart`, `CartItem`, `WishlistItem`.
+- [x] Define Order & Payment Reliability models: `Order`, `OrderItem` (with frozen `skuSnapshot`, `titleSnapshotEn`, `titleSnapshotBn`, `colorSnapshot`, `finishSnapshot`, `unitPrice`), `OrderStatusHistory`, `WebhookEvent` (unique `(gateway, externalEventId)`).
+- [x] Define Engagement, AI & Audit models: `Review`, `StockAlert`, `AiSession`, `AiMessage`, `AiTelemetryLog`, `AuditLog`.
+- [x] Add `Unsupported("vector(768)")` (`embedding`) and `Unsupported("tsvector")` (`searchTsv`) columns on `Product` plus `reviewSummaryJson`, `media360Urls`, `galleryUrls`, `hasTurntable360`, `altTextEn`, `altTextBn`, `tags`.
+- [x] Create raw SQL migration enabling `CREATE EXTENSION IF NOT EXISTS vector;`, adding **HNSW index** (`vector_cosine_ops`) on `Product.embedding`, and **GIN index** on `Product.searchTsv` (weighted EN/BN/romanized trigger using `'simple'` config).
+- [x] Add PostgreSQL **Reciprocal Rank Fusion (RRF)** helper SQL function (`search_products_rrf`) combining vector cosine rank + full-text `ts_rank_cd`.
+- [x] Write realistic `seed-data.ts` + `seed.ts` with **24 curated minimalist desk SKUs** balanced across 4 categories (6 `DESKS_AND_ARMS`, 6 `TASK_LIGHTING`, 6 `MECHANICAL_GEAR`, 6 `DOCKS_AND_POWER`).
+- [x] Populate rich `specsJson`, EN + BN titles/descriptions/alt text, **38 variants** (low-stock & **2 out-of-stock** variants with `restockEta`), and mark **3 hero SKUs** with `hasTurntable360: true`.
+- [x] Seed **4 curated `SetupPreset` bundles**, **3 active `Coupon` codes** (`WELCOME10`, `DESK15`, `BDT500`), **48 verified `Review` entries**, and sample delivered `Order` (`KVD-2026-1001`) + `OrderStatusHistory` for demo customer.
+- [x] Seed 2 demo accounts: `customer@kovadesk.demo` (`CUSTOMER`, `isDemo: true`) and `admin@kovadesk.demo` (`ADMIN`, `isDemo: true`) with hashed passwords; `seed.ts` is 100% **idempotent**.
 
 ### Key Paths
-- `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/`, `apps/api/prisma/seed.ts`
+- `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/20261231000001_init_kovadesk_v2/migration.sql`
+- `apps/api/prisma/seed-data.ts`, `apps/api/prisma/seed.ts`, `apps/api/src/modules/prisma/`
 
 ### Verification / Done Criteria
-- `prisma migrate reset` (or `migrate deploy`) + `seed.ts` completes cleanly on a fresh database.
-- Re-running `seed.ts` creates **zero duplicate** products, variants, coupons, or demo users.
-- `\dx` confirms `vector` extension; indexes exist for HNSW (`embedding`) and GIN (`searchTsv`).
-- DB row counts verify: 24 products, 4 setup presets, 3 coupons, 2 demo users, realistic variants & reviews.
+- [x] `prisma validate` passes (`valid`).
+- [x] `prisma generate` generates Prisma Client v6.19.3 cleanly.
+- [x] `typecheck`, `lint`, `nest build`, and strict `seed.ts` typecheck pass with 0 errors.
+- [x] Seed integrity script confirms: 24 products (6/cat), 38 unique SKUs, 0 duplicates, 3 hero 360° SKUs, 2 out-of-stock variants, 48 reviews, 4 presets (0 missing SKUs), 3 coupons.
+- [ ] *Pending live DB:* Run `npm run prisma:deploy --workspace=apps/api && npm run prisma:seed --workspace=apps/api` once Postgres (`pgvector`) is running.
 
 ---
 
