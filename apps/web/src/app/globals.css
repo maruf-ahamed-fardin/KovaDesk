@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%; /* #F8FAFC Canvas Surface */
+    --foreground: 222 47% 11%; /* #0F172A Primary Ink */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 222 47% 11%; /* #0F172A */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 214 32% 91%;
+    --muted-foreground: 215 16% 47%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 243 75% 59%; /* #4F46E5 AI Accent */
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* Keep Bangla conjuncts (যুক্তাক্ষর) crisp without artificial tracking */
+  [lang="bn"] {
+    font-family: var(--font-noto-bengali), var(--font-inter), sans-serif;
+    letter-spacing: normal !important;
+  }
+}
