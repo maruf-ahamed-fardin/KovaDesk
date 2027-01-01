@@ -1,0 +1,53 @@
+name: KovaDesk CI
+
+on:
+  push:
+    branches: [main, feat/kovadesk-v2]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Tests, AI Evals & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate Prisma Client
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kovadesk
+        run: npm run prisma:generate --workspace=apps/api
+
+      - name: Validate Prisma Schema
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kovadesk
+        run: npm run prisma:validate --workspace=apps/api
+
+      - name: Typecheck (API + Web)
+        run: npm run typecheck
+
+      - name: Lint (API + Web)
+        run: npm run lint
+
+      - name: Unit Tests (17 tests)
+        run: npm run test
+
+      - name: 20-Query AI Eval Suite
+        run: npm run eval:ai
+
+      - name: Build API & Web
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        run: npm run build
