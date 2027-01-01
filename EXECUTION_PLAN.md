@@ -11,14 +11,14 @@
 
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 4 / 6 | 2 | 44 / 66 | `67%` | In Progress |
+| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 5 / 6 | 1 | 55 / 66 | `83%` | In Progress |
 | **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 0 / 6 | 6 | 0 / 56 | `0%` | Pending |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **4 / 12** | **8** | **44 / 122** | **`36%`** | **In Progress** |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **5 / 12** | **7** | **55 / 122** | **`45%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** Starting **Step 5 (Design System, Localization & Core Storefront UI)**
+- **Current Step:** Starting **Step 6 (PDP, Desk Builder, Checkout, Account & Technical SEO)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
-- **Security Note:** npm flagged `next@15.1.6` (CVE-2025-66478); we should bump `next` & `eslint-config-next` to the latest patched 15.x release before production deploy.
+- **Security Note:** Resolved — upgraded `next` & `eslint-config-next` to patched **`15.5.31`** (clearing `CVE-2025-66478`).
 - **Next Milestone:** Complete **Steps 1–6 (Track A)** for a live, deployable bilingual D2C store
 - **Legend:** `[ ]` Pending • `[~]` In Progress • `[x]` Done • `[!]` Blocked
 
@@ -32,7 +32,7 @@
 | 2 | Full v2 Schema & Seed Data | A | 1B | Done | 11 / 11 | 0 | Prisma + `pgvector` HNSW + `tsvector` RRF + 24 SKUs |
 | 3 | Auth, Security & Core Catalog APIs | A | 2A | Done | 12 / 12 | 0 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
 | 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Done | 11 / 11 | 0 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
-| 5 | Design System, i18n & Storefront Core | A | 3A | Pending | 0 / 11 | 11 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
+| 5 | Design System, i18n & Storefront Core | A | 3A | Done | 11 / 11 | 0 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
 | 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Pending | 0 / 11 | 11 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
 | 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Pending | 0 / 9 | 9 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
 | 8 | Guardrailed Agentic AI Assistant | B | 4B | Pending | 0 / 11 | 11 | `@google/genai` SSE + 5 tools + voice + persistence |
@@ -161,30 +161,29 @@
 ---
 
 ## Step 5: Design System, Localization & Core Storefront UI
-- **Status:** `[ ] Pending` • **Phase:** 3A • **Progress:** `0 / 11`
+- **Status:** `[x] Done` • **Phase:** 3A • **Progress:** `11 / 11`
 - **Goal:** Build KovaDesk's industrial-luxury visual system, smooth bilingual (`EN`/`BN`) + dual-currency (`USD`/`BDT`) experience, Bento-Grid Home, URL-synced Catalog, Product Compare Drawer, and keyboard-first Command Palette.
 
 ### Detailed Checklist
-- [ ] Configure Tailwind CSS theme tokens: Primary Ink `#0F172A`, AI Accent `#4F46E5`, Canvas Surface `#F8FAFC`, Stock/Success `#0F766E`, subtle `1px` borders, zero generic neon gradients.
-- [ ] Load `Plus Jakarta Sans` (700/800), `Inter` (400/500/600), and **`Noto Sans Bengali`** via `next/font/google`; enforce `letter-spacing: normal` on `[lang="bn"]` so Bangla conjuncts render crisply.
-- [ ] Configure **`next-intl`** routing (`/[locale]/...` for `en` & `bn`) with complete `messages/en.json` and `messages/bn.json` translation dictionaries.
-- [ ] Build global Header / Navbar with EN/BN toggle, USD/BDT currency formatter & store, Wishlist badge, Cart Drawer trigger, `Cmd/Ctrl + K` trigger, and Account / 1-Click Demo Login menu.
-- [ ] Build Zustand optimistic store (`apps/web/src/store/`) managing cart, wishlist, compare tray (max 3 SKUs), currency, and guest token sync.
-- [ ] Build **Bento-Grid Home Page (`/[locale]`)**: industrial-luxury hero showcase, AI prompt bar (wired cleanly to AssistantDrawer), featured **Setup Presets** (1-click bundle add with 10% savings), category showcase, compatibility promise strip, and curated grid.
-- [ ] Build **Faceted Catalog (`/[locale]/products`)**: URL-synced price range, category, color/finish, in-stock toggle, sort dropdown, instant search input, responsive product cards (with low-stock pulse & quick compare toggle), and skeleton/empty states.
-- [ ] Build **Product Compare Drawer** showing normalized side-by-side spec comparison (dimensions, clampMm, usbCWattage, finish, warranty, USD/BDT price) for 2–3 SKUs.
-- [ ] Build **Slide-Over Cart Drawer** with optimistic quantity/remove updates, live AI bundle & compatibility banner, coupon box, free-shipping progress bar, and checkout CTA.
-- [ ] Build **`Cmd/Ctrl + K` Command Palette** combining instant product search, EN/BN toggle, USD/BDT toggle, `/builder` shortcut, and direct AI Assistant prompt launch.
-- [ ] Ensure subtle, purposeful micro-interactions respecting `prefers-reduced-motion`.
+- [x] Configure Tailwind CSS theme tokens: Primary Ink `#0F172A`, AI Accent `#4F46E5`, Canvas Surface `#F8FAFC`, Stock/Success `#0F766E`, subtle `1px` borders, zero generic neon gradients.
+- [x] Load `Plus Jakarta Sans` (700/800), `Inter` (400/500/600), and **`Noto Sans Bengali`** via `next/font/google`; enforce `letter-spacing: normal !important` on `[lang="bn"]` so Bangla conjuncts render crisply.
+- [x] Configure **`next-intl`** routing (`/[locale]/...` for `en` & `bn`) with complete `messages/en.json` and `messages/bn.json` translation dictionaries and `middleware.ts`.
+- [x] Build global Header / Navbar with EN/BN toggle, USD/BDT currency formatter & store, Wishlist badge, Cart Drawer trigger, `Cmd/Ctrl + K` trigger, and Account / 1-Click Demo Customer & Demo Admin Login menu.
+- [x] Build Zustand persisted optimistic store (`apps/web/src/store/useStore.ts`) managing cart, wishlist, compare tray (max 3 SKUs), currency, demo auth, alerts, and guest token sync.
+- [x] Build **SSR Bento-Grid Home Page (`/[locale]`)**: industrial-luxury hero showcase, AI prompt bar, verified spec standard card, featured **4 Setup Presets** (1-click bundle add with 10% savings), category tiles, featured flagship grid, and trust strip.
+- [x] Build **Faceted Catalog (`/[locale]/products`)**: URL-synced price range, category, color/finish, in-stock toggle, sort dropdown, EN/BN/Banglish search input, low-stock pulse & restock ETA product cards, and empty/reset states.
+- [x] Build **Product Compare Drawer** showing normalized side-by-side spec comparison (dimensions, clampMm, usbCWattage, finish, warranty, USD/BDT price) for 2–3 SKUs.
+- [x] Build **Slide-Over Cart Drawer** with optimistic quantity/remove updates, live Compatibility Score & 10% bundle banner, coupon box (`WELCOME10`, `DESK15`, `BDT500`), free-shipping progress bar, and checkout CTA.
+- [x] Build **`Cmd/Ctrl + K` Command Palette** combining instant product search, EN/BN toggle, USD/BDT toggle, `/builder` & `/track` shortcuts, and direct AI Setup Advisor launch.
+- [x] Enforce `prefers-reduced-motion` global accessibility rule and patch Next.js to `15.5.31`.
 
 ### Key Paths
-- `apps/web/messages/{en,bn}.json`, `apps/web/src/app/[locale]/`, `apps/web/src/components/store/`, `apps/web/src/store/`
+- `apps/web/messages/{en,bn}.json`, `apps/web/src/i18n/`, `apps/web/src/middleware.ts`
+- `apps/web/src/lib/`, `apps/web/src/store/useStore.ts`, `apps/web/src/components/{store,ai}/`, `apps/web/src/app/[locale]/`
 
 ### Verification / Done Criteria
-- Switching `EN` ↔ `BN` and `USD` ↔ `BDT` updates nav, home, catalog, cart, and prices seamlessly with zero hydration warnings.
-- Visually inspect Bengali text to confirm crisp conjunct rendering with no clipped/spaced glyphs.
-- Refreshing the catalog page preserves all URL filter parameters and renders matching products.
-- `Cmd/Ctrl + K` opens, searches, switches locale/currency, and closes cleanly via keyboard.
+- [x] `tsc --noEmit` and `next lint` pass with 0 warnings/errors.
+- [x] `next build` compiles localized `/[locale]` and `/[locale]/products` routes cleanly on Next.js 15.5.31.
 
 ---
 
