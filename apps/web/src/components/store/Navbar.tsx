@@ -225,6 +225,15 @@ export function Navbar({ locale }: { locale: Locale }) {
                     >
                       {t("account")}
                     </Link>
+                    {user.role === "ADMIN" && (
+                      <Link
+                        href={`/${locale}/admin`}
+                        onClick={() => setAccountOpen(false)}
+                        className="block rounded-lg px-2.5 py-2 text-xs font-semibold text-accent hover:bg-indigo-50"
+                      >
+                        Admin Portal & AI Ops
+                      </Link>
+                    )}
                     <Link
                       href={`/${locale}/track`}
                       onClick={() => setAccountOpen(false)}

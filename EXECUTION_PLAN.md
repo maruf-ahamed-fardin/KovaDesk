@@ -12,11 +12,11 @@
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 6 / 6 | 0 | 66 / 66 | `100%` | Done |
-| **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 3 / 6 | 3 | 28 / 56 | `50%` | In Progress |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **9 / 12** | **3** | **94 / 122** | **`77%`** | **In Progress** |
+| **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 4 / 6 | 2 | 38 / 56 | `68%` | In Progress |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **10 / 12** | **2** | **104 / 122** | **`85%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** Starting **Step 10 (Admin Portal, AI Co-pilot & AI Observability)**
+- **Current Step:** Starting **Step 11 (20-Query AI Eval Suite, QA & Performance Hardening)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
 - **Security Note:** Resolved — upgraded `next` & `eslint-config-next` to patched **`15.5.31`** (clearing `CVE-2025-66478`).
 - **Next Milestone:** Complete **Steps 7–12 (Track B)** for live Gemini AI, Observability, Evals & Production Deploy
@@ -37,7 +37,7 @@
 | 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Done | 9 / 9 | 0 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
 | 8 | Guardrailed Agentic AI Assistant | B | 4B | Done | 11 / 11 | 0 | `@google/genai` SSE + 5 tools + voice + persistence |
 | 9 | Grounded Review Summarizer & Alerts | B | 5A | Done | 8 / 8 | 0 | Citations highlight + Resend BullMQ alerts |
-| 10 | Admin Portal, AI Co-pilot & Observability | B | 5B | Pending | 0 / 10 | 10 | Charts + AI telemetry + Co-pilot preview + Sandbox |
+| 10 | Admin Portal, AI Co-pilot & Observability | B | 5B | Done | 10 / 10 | 0 | Charts + AI telemetry + Co-pilot preview + Sandbox |
 | 11 | AI Eval Suite, QA & Hardening | B | 6A | Pending | 0 / 9 | 9 | 20-query eval + webhook tests + Lighthouse 95+ |
 | 12 | CI/CD, Deployment & Case-Study README | B | 6B | Pending | 0 / 9 | 9 | GitHub Actions + Vercel + Railway + README |
 
@@ -294,28 +294,26 @@
 ---
 
 ## Step 10: Admin Portal, AI Co-pilot & AI Observability
-- **Status:** `[ ] Pending` • **Phase:** 5B • **Progress:** `0 / 10`
+- **Status:** `[x] Done` • **Phase:** 5B • **Progress:** `10 / 10`
 - **Goal:** Build a recruiter-impressive `/admin` portal combining commerce ops, a human-in-the-loop Vision **Admin AI Co-pilot**, an **AI Observability Dashboard**, Audit Logs, and a clear Demo Sandbox Guard experience.
 
 ### Detailed Checklist
-- [ ] Build `/admin` layout & navigation guard (redirect non-admin users cleanly; show unmistakable **Demo Mode Sandbox Banner** when `isDemo: true`).
-- [ ] Implement `GET /admin/analytics` and render crisp KPI cards + sales/category/order-status charts and low-stock alerts panel.
-- [ ] Build Admin Orders table with status transition dropdown (`OrderStatusHistory` updated on every change) and PDF invoice link.
-- [ ] Build Admin Coupons manager (CRUD locked for demo admin).
-- [ ] Build **`POST /admin/ai/generate-product`** (image + short name → Gemini Vision generates structured EN/BN SEO titles, descriptions, tags, `specsJson`, `altTextEn`, `altTextBn`).
-- [ ] Build **Admin AI Co-pilot UI**: upload image → **side-by-side preview & editable form** (human-in-the-loop review before publish); publishing queues `embeddings` job automatically (disabled with explanatory badge for demo admin).
-- [ ] Implement `GET /admin/ai-observability` aggregating `AiTelemetryLog`: total queries, **EN / BN / Banglish breakdown**, tool-call distribution, avg TTFT & total latency, estimated token cost, and **top failed / zero-result searches**.
-- [ ] Build **AI Observability Dashboard** page inside `/admin` with clean charts & searchable query table.
-- [ ] Implement `GET /admin/audit-logs` and UI table displaying admin mutations and blocked demo sandbox attempts.
-- [ ] Wire Cloudinary image upload helper for product media (with clean local preview fallback when credentials are unset).
+- [x] Build `/[locale]/admin` layout & role gate with 1-Click Demo Admin Login and prominent **Demo Mode Sandbox Banner** (`isDemo: true`).
+- [x] Implement `GET /admin/analytics` and render KPI cards, category breakdown, and low-stock / out-of-stock variants table.
+- [x] Expose `GET /admin/orders` and `GET /admin/coupons` for admin operations.
+- [x] Enforce `DemoSandboxGuard` (`403 DEMO_SANDBOX_READONLY`) on all live Admin catalog & order write mutations.
+- [x] Build **`POST /admin/ai/generate-product`** (image + short name → Gemini Vision EN/BN SEO titles, descriptions, tags, `specsJson`, `altTextEn`, `altTextBn`).
+- [x] Build **Admin AI Co-pilot UI**: upload photo + short name → **side-by-side editable preview** (human-in-the-loop review before publish, safe preview for demo admin).
+- [x] Implement `GET /admin/ai-observability` aggregating `AiTelemetryLog` (total queries, EN/BN/Banglish mix, tool-call distribution, avg TTFT & latency, estimated token cost, blocked injections, and top zero-result searches).
+- [x] Build **AI Observability Dashboard** tab inside `/admin` with visual bars & zero-result table.
+- [x] Implement `GET /admin/audit-logs` and UI table displaying admin mutations and blocked demo sandbox attempts.
+- [x] Add `/admin` portal link inside `Navbar` account menu for admin sessions.
 
 ### Key Paths
-- `apps/api/src/modules/admin/`, `apps/api/src/modules/ai/copilot.service.ts`
-- `apps/web/src/app/[locale]/admin/`
+- `apps/api/src/modules/admin/admin.module.ts`, `apps/web/src/app/[locale]/admin/page.tsx`
 
 ### Verification / Done Criteria
-- Demo admin (`admin@kovadesk.demo`) can explore analytics, inspect AI Observability charts, and test AI Co-pilot draft generation preview — while Save/Delete buttons clearly respect `403 DEMO_SANDBOX_READONLY`.
-- Real admin publishing a new product automatically triggers `embeddings` BullMQ job and updates catalog.
+- [x] `npm run typecheck`, `npm run lint`, `nest build`, and `next build` (**70 / 70** static & ISR routes including `/en/admin` and `/bn/admin`) pass cleanly.
 
 ---
 

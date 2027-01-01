@@ -4,6 +4,7 @@ import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
 import { validateEnv } from "./common";
 import { AddressesModule } from "./modules/addresses/addresses.module";
+import { AdminModule } from "./modules/admin/admin.module";
 import { AiModule } from "./modules/ai/ai.module";
 import { AlertsModule } from "./modules/alerts/alerts.module";
 import { AuditModule } from "./modules/audit/audit.module";
@@ -65,6 +66,7 @@ const isProd = process.env.NODE_ENV === "production";
     AddressesModule,
     OrdersModule,
     PaymentsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}
