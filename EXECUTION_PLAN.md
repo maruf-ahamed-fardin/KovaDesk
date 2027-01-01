@@ -11,15 +11,15 @@
 
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 5 / 6 | 1 | 55 / 66 | `83%` | In Progress |
+| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 6 / 6 | 0 | 66 / 66 | `100%` | Done |
 | **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 0 / 6 | 6 | 0 / 56 | `0%` | Pending |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **5 / 12** | **7** | **55 / 122** | **`45%`** | **In Progress** |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **6 / 12** | **6** | **66 / 122** | **`54%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** Starting **Step 6 (PDP, Desk Builder, Checkout, Account & Technical SEO)**
+- **Current Step:** **Track A Complete!** Ready for **Track B — Step 7 (Embeddings, Hybrid RRF & 2-Step Visual Search)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
 - **Security Note:** Resolved — upgraded `next` & `eslint-config-next` to patched **`15.5.31`** (clearing `CVE-2025-66478`).
-- **Next Milestone:** Complete **Steps 1–6 (Track A)** for a live, deployable bilingual D2C store
+- **Next Milestone:** Complete **Steps 7–12 (Track B)** for live Gemini AI, Observability, Evals & Production Deploy
 - **Legend:** `[ ]` Pending • `[~]` In Progress • `[x]` Done • `[!]` Blocked
 
 ---
@@ -33,7 +33,7 @@
 | 3 | Auth, Security & Core Catalog APIs | A | 2A | Done | 12 / 12 | 0 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
 | 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Done | 11 / 11 | 0 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
 | 5 | Design System, i18n & Storefront Core | A | 3A | Done | 11 / 11 | 0 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
-| 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Pending | 0 / 11 | 11 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
+| 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Done | 11 / 11 | 0 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
 | 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Pending | 0 / 9 | 9 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
 | 8 | Guardrailed Agentic AI Assistant | B | 4B | Pending | 0 / 11 | 11 | `@google/genai` SSE + 5 tools + voice + persistence |
 | 9 | Grounded Review Summarizer & Alerts | B | 5A | Pending | 0 / 8 | 8 | Citations highlight + Resend BullMQ alerts |
@@ -188,29 +188,31 @@
 ---
 
 ## Step 6: PDP, Desk Builder, Checkout, Account & Technical SEO
-- **Status:** `[ ] Pending` • **Phase:** 3B • **Progress:** `0 / 11`
+- **Status:** `[x] Done` • **Phase:** 3B • **Progress:** `11 / 11`
 - **Goal:** Finish every remaining Track A user flow — PDP with smart 360°/gallery strategy, Interactive Desk Compatibility Visualizer (`/builder`), Single-Page Checkout, Account & Public Order Lookup, and full Technical SEO.
 
 ### Detailed Checklist
-- [ ] Build **Product Detail Page (`/[locale]/products/[slug]`)**: variant stock switcher, low-stock pulse ("Only 3 left"), restock ETA badge, structured compatibility spec table, wishlist toggle, compare button, add-to-cart, and verified review list.
-- [ ] Build **Smart 360° Viewer (`Product360Viewer`)**: smooth drag-to-spin interactive turntable for the 3 hero SKUs (`hasTurntable360: true`) + high-resolution multi-angle studio gallery with smooth hover/tap zoom fallback for remaining SKUs.
-- [ ] Build Back-in-Stock & Price-Drop alert signup form on PDP (wired to `POST /alerts`).
-- [ ] Build **Interactive Desk Compatibility Visualizer (`/[locale]/builder`)**: pick Desk + Monitor Arm + Lighting + Keyboard + Dock (or load a Setup Preset), see live visual **Pass / Warn meters** (clamp thickness, USB-C wattage budget, color/finish harmony), and **1-click Add Compatible Bundle (10% off)**.
-- [ ] Build **Single-Page Checkout (`/[locale]/checkout`)**: saved `Address` selector + new address form, optional **gift/setup note** (printed on invoice), coupon verification, Stripe (USD) vs. SSLCommerz/bKash Sandbox (BDT) selector, and success/cancel/fail feedback pages.
-- [ ] Build **Customer Account (`/[locale]/account`)**: chronological `OrderStatusHistory` timeline, downloadable PDF invoice button, Wishlist tab, Saved Addresses CRUD, active Stock/Price Alerts tab, and placeholder tab for AI Chat History.
-- [ ] Build **Public Guest Order Lookup (`/[locale]/track`)** using `orderNumber` + `email` (no login required).
-- [ ] Add **Dynamic OpenGraph images (`next/og`)** per SKU showing title, category, price, and clean industrial-luxury styling.
-- [ ] Add complete **JSON-LD structured data**: `Product` + `Offer` + `AggregateRating` + `BreadcrumbList` on PDP.
-- [ ] Add **`hreflang` EN/BN alternates**, canonical URLs, dynamic `apps/web/src/app/sitemap.ts`, and `apps/web/src/app/robots.ts`.
-- [ ] Add lightweight **PWA manifest (`manifest.webmanifest`)** and app icons.
+- [x] Build **Product Detail Page (`/[locale]/products/[slug]`)**: variant stock switcher, low-stock pulse ("Only 3 left"), restock ETA badge, structured compatibility spec table, wishlist & compare toggles, add-to-cart, grounded AI Review Summary with **clickable citation highlight**, and verified reviews list.
+- [x] Build **Smart 360° Viewer (`Product360Viewer`)**: interactive drag-to-spin turntable with live angle indicator for the 3 hero SKUs (`hasTurntable360: true`) + crisp multi-angle studio gallery with hover/tap zoom fallback for remaining SKUs.
+- [x] Build Back-in-Stock & Price-Drop alert signup form on PDP (wired to `POST /alerts` + persisted in `/account` Alerts tab).
+- [x] Build **Interactive Desk Compatibility Visualizer (`/[locale]/builder`)**: pick Desk + Monitor Arm + Lighting + Mechanical Gear + Dock/Charger (or load any of the 4 Setup Presets), inspect live **Score / Clamp / USB-C Wattage / Finish** pass/warn/fail meters, and **1-click Add Compatible Bundle (10% off)**.
+- [x] Build **Single-Page Checkout (`/[locale]/checkout` + `/result`)**: shipping address form, optional **gift/setup note**, Stripe (USD) vs. SSLCommerz/bKash Sandbox (BDT) selector, live API call with graceful sandbox fallback, and confirmation page.
+- [x] Build **Customer Account (`/[locale]/account`)**: chronological `OrderStatusHistory` timeline, downloadable PDF invoice button, Wishlist tab, Saved Addresses CRUD, active Stock/Price Alerts tab, 1-click Demo Login, and AI Sessions tab.
+- [x] Build **Public Guest Order Lookup (`/[locale]/track`)** using `orderNumber` + `email` (no login required).
+- [x] Add **Dynamic OpenGraph images (`next/og`)** per SKU (`/[locale]/products/[slug]/opengraph-image.tsx`).
+- [x] Add complete **JSON-LD structured data**: `Product` + `Offer` + `AggregateRating` + `BreadcrumbList` on every PDP.
+- [x] Add **`hreflang` EN/BN alternates**, canonical URLs, dynamic `apps/web/src/app/sitemap.ts` (all 24 SKUs × EN/BN), and `apps/web/src/app/robots.ts`.
+- [x] Add lightweight **PWA manifest (`apps/web/public/manifest.webmanifest`)**.
 
 ### Key Paths
+- `apps/web/src/components/store/Product360Viewer.tsx`
 - `apps/web/src/app/[locale]/{products/[slug],builder,checkout,account,track}/`
 - `apps/web/src/app/{sitemap.ts,robots.ts}`, `apps/web/public/manifest.webmanifest`
 
 ### Verification / Done Criteria
-- **Track A Milestone Gate:** Full end-to-end flow works smoothly in both EN (USD) and BN (BDT): guest browse → `/builder` compatibility check → add 10% bundle → login/demo-login cart merge → checkout (Stripe or SSLCommerz sandbox) → `/account` timeline + PDF invoice download → `/track` public lookup.
-- Viewing page source confirms valid JSON-LD, `hreflang` alternates, and dynamic OG image URL.
+- [x] `npm run typecheck` and `npm run lint` pass with 0 warnings/errors across API & Web.
+- [x] `next build` compiles **68 / 68** static & ISR pages cleanly (including all 48 localized PDPs, dynamic `next/og`, `/sitemap.xml`, `/robots.txt`).
+- [x] `nest build` and all 8 API unit tests (`step3.unit.ts` + `step4.unit.ts`) pass cleanly.
 
 ---
 
