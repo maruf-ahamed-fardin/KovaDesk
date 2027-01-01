@@ -90,9 +90,13 @@ export default async function LocaleLayout({
   return (
     <html
       lang={typedLocale}
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${inter.variable} ${notoBengali.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-canvas font-sans text-ink">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col bg-canvas font-sans text-ink"
+      >
         <NextIntlClientProvider messages={messages}>
           <Navbar locale={typedLocale} />
           <main className="flex-1">{children}</main>
