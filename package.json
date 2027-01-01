@@ -19,6 +19,8 @@
     "build:web": "npm run build --workspace=apps/web",
     "lint": "npm run lint --workspace=apps/api && npm run lint --workspace=apps/web",
     "typecheck": "npm run typecheck --workspace=apps/api && npm run typecheck --workspace=apps/web",
+    "test": "npm run test --workspace=apps/api",
+    "eval:ai": "npm run eval:ai --workspace=apps/api",
     "format": "prettier --write \"apps/**/*.{ts,tsx,js,jsx,json,css,md}\" \"*.{json,md,yml,yaml}\"",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",

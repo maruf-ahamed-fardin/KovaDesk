@@ -10,6 +10,8 @@
     "start:prod": "node dist/main",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint \"src/**/*.ts\"",
+    "test": "tsx --test test/step3.unit.ts test/step4.unit.ts test/step7.unit.ts test/step8.unit.ts test/step9.unit.ts",
+    "eval:ai": "tsx evals/run-evals.ts",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate dev",
