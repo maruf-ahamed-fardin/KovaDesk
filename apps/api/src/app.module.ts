@@ -3,8 +3,15 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
 import { validateEnv } from "./common";
+import { AddressesModule } from "./modules/addresses/addresses.module";
+import { AuditModule } from "./modules/audit/audit.module";
+import { AuthModule } from "./modules/auth/auth.module";
+import { CartModule } from "./modules/cart/cart.module";
+import { CompatibilityModule } from "./modules/compatibility/compatibility.module";
 import { HealthModule } from "./modules/health/health.module";
 import { PrismaModule } from "./modules/prisma/prisma.module";
+import { ProductsModule } from "./modules/products/products.module";
+import { WishlistModule } from "./modules/wishlist/wishlist.module";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -38,7 +45,14 @@ const isProd = process.env.NODE_ENV === "production";
       },
     }),
     PrismaModule,
+    AuditModule,
+    CompatibilityModule,
     HealthModule,
+    AuthModule,
+    ProductsModule,
+    CartModule,
+    WishlistModule,
+    AddressesModule,
   ],
 })
 export class AppModule {}

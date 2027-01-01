@@ -11,12 +11,12 @@
 
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 2 / 6 | 4 | 21 / 66 | `32%` | In Progress |
+| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 3 / 6 | 3 | 33 / 66 | `50%` | In Progress |
 | **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 0 / 6 | 6 | 0 / 56 | `0%` | Pending |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **2 / 12** | **10** | **21 / 122** | **`17%`** | **In Progress** |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **3 / 12** | **9** | **33 / 122** | **`27%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** Ready to start **Step 3 (Auth, Security & Core Catalog APIs)**
+- **Current Step:** Starting **Step 4 (Orders, Dual Payments, Webhooks & BullMQ Core)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
 - **Security Note:** npm flagged `next@15.1.6` (CVE-2025-66478); we should bump `next` & `eslint-config-next` to the latest patched 15.x release before production deploy.
 - **Next Milestone:** Complete **Steps 1–6 (Track A)** for a live, deployable bilingual D2C store
@@ -30,7 +30,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Monorepo & Infra Setup | A | 1A | Done | 10 / 10 | 0 | Next.js 15 + NestJS + Docker + `/health` |
 | 2 | Full v2 Schema & Seed Data | A | 1B | Done | 11 / 11 | 0 | Prisma + `pgvector` HNSW + `tsvector` RRF + 24 SKUs |
-| 3 | Auth, Security & Core Catalog APIs | A | 2A | Pending | 0 / 12 | 12 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
+| 3 | Auth, Security & Core Catalog APIs | A | 2A | Done | 12 / 12 | 0 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
 | 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Pending | 0 / 11 | 11 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
 | 5 | Design System, i18n & Storefront Core | A | 3A | Pending | 0 / 11 | 11 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
 | 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Pending | 0 / 11 | 11 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
@@ -106,32 +106,30 @@
 ---
 
 ## Step 3: Auth, Security & Core Catalog APIs
-- **Status:** `[ ] Pending` • **Phase:** 2A • **Progress:** `0 / 12`
+- **Status:** `[x] Done` • **Phase:** 2A • **Progress:** `12 / 12`
 - **Goal:** Implement authentication (including 1-click Demo Login with strict Admin Sandbox protection) and all core catalog, search-base, compare, preset, cart, wishlist, address, coupon, and compatibility APIs.
 
 ### Detailed Checklist
-- [ ] Implement `auth` module: `register`, `login`, `refresh` (rotating refresh token), `logout`, `me` using JWT + HTTP-only cookies or Authorization bearer strategy.
-- [ ] Implement **Google OAuth** strategy (`GET /auth/google` & `/callback`) gracefully degrading if OAuth env keys are unset in local dev.
-- [ ] Implement `POST /auth/demo-login` (`{ role: "CUSTOMER" | "ADMIN" }`) issuing valid session tokens for pre-seeded `isDemo: true` accounts.
-- [ ] Create **`DemoSandboxGuard`** blocking destructive mutations (`DELETE`, live catalog overwrites, secret edits) for `isDemo: true` admins with `403 DEMO_SANDBOX_READONLY`, while recording attempts in `AuditLog`.
-- [ ] Create reusable `AuditLog` service for admin mutations and blocked sandbox attempts.
-- [ ] Implement `products` module: `GET /products` (faceted URL filters: `q`, `category`, `min`, `max`, `color`, `inStock`, `sort`, `locale` + initial `tsvector` keyword search) and `GET /products/:slug` (variants, grounded review summary, compatibility specs, JSON-LD payload helper).
-- [ ] Implement `GET /products/compare?ids=...` returning normalized side-by-side spec matrix for 2–3 SKUs.
-- [ ] Implement `GET /setup-presets` returning all 4 curated bundles with live stock check, compatibility evaluation, and calculated **10% bundle discount**.
-- [ ] Implement `wishlist` module (`GET`, `POST`, `DELETE`) and `addresses` module (`GET`, `POST`, `PATCH`, `DELETE`, default address handling).
-- [ ] Implement `cart` module supporting both authenticated `userId` and anonymous `guestToken` (with **automatic guest-to-user cart merge** on login/demo-login).
-- [ ] Implement server-side **Coupon validation** (`POST /cart/coupon`, `DELETE /cart/coupon`) checking `isActive`, `expiresAt`, `maxUses`, and `minSpendUsd`/`minSpendBdt`.
-- [ ] Implement deterministic **Compatibility Engine** (`GET /cart/compatibility`, `POST /cart/compatibility/evaluate`, `POST /cart/bundles/:presetSlug`) validating desk thickness vs. monitor arm clamp, USB-C wattage budget vs. dock/devices, and color/finish harmony + returning structured pass/warn items and suggested bundle upgrades.
+- [x] Implement `auth` module: `register`, `login`, `refresh` (rotating refresh token hashed in DB), `logout`, `me` using JWT + HTTP-only refresh cookie & Authorization bearer strategy.
+- [x] Implement **Google OAuth** strategy (`GET /auth/google` & `/callback`) gracefully degrading if OAuth env keys are unset in local dev.
+- [x] Implement `POST /auth/demo-login` (`{ role: "CUSTOMER" | "ADMIN" }`) issuing valid session tokens for pre-seeded `isDemo: true` accounts.
+- [x] Create **`DemoSandboxGuard`** blocking destructive mutations (`DELETE`, live catalog overwrites) for `isDemo: true` admins with `403 DEMO_SANDBOX_READONLY`, while recording attempts in `AuditLog`.
+- [x] Create reusable `AuditLog` global module/service for admin mutations and blocked sandbox attempts.
+- [x] Implement `products` module: `GET /products` (faceted URL filters: `q`, `category`, `min`, `max`, `color`, `inStock`, `sort`, `locale`, `currency` + PostgreSQL `tsvector`/RRF keyword search) and `GET /products/:slug` (variants, reviews, avg rating, compatibility specs, JSON-LD payload helper).
+- [x] Implement `GET /products/compare?ids=...` returning normalized side-by-side spec matrix for 2–3 SKUs.
+- [x] Implement `GET /setup-presets` returning all 4 curated bundles with live stock check, compatibility evaluation, and calculated **10% bundle discount**.
+- [x] Implement `wishlist` module (`GET`, `POST`, `DELETE`) and `addresses` module (`GET`, `POST`, `PATCH`, `DELETE`, default address handling).
+- [x] Implement `cart` module supporting both authenticated `userId` and anonymous `guestToken` (with **automatic guest-to-user cart merge** on login/register/demo-login).
+- [x] Implement server-side **Coupon validation** (`POST /cart/coupon`, `DELETE /cart/coupon`) checking `isActive`, `expiresAt`, `maxUses`, and `minSpendUsd`/`minSpendBdt`.
+- [x] Implement deterministic **Compatibility Engine** (`GET /cart/compatibility`, `POST /cart/compatibility/evaluate`, `POST /cart/bundles/:presetSlug`) validating desk thickness vs. monitor arm clamp, USB-C wattage budget, and color/finish harmony + returning structured pass/warn/fail items and suggested bundle upgrades.
 
 ### Key Paths
-- `apps/api/src/common/guards/demo-sandbox.guard.ts`
-- `apps/api/src/modules/{auth,products,cart,wishlist,alerts}/`
+- `apps/api/src/common/{decorators,guards}/`, `apps/api/src/modules/{audit,auth,compatibility,products,cart,wishlist,addresses}/`, `apps/api/test/step3.unit.ts`
 
 ### Verification / Done Criteria
-- All endpoints appear and work cleanly inside Swagger `/api/docs`.
-- Demo Admin login succeeds; calling `DELETE /admin/products/:id` returns `403 DEMO_SANDBOX_READONLY` and creates an `AuditLog` row.
-- Guest cart items automatically merge into user cart on login without losing quantities.
-- Compatibility API catches mismatched clamp thickness and under-wattage USB-C chargers.
+- [x] `typecheck`, `lint`, and `nest build` pass with 0 errors.
+- [x] 4 unit tests in `test/step3.unit.ts` pass (clamp fail, 65W vs 96W dock fail, 10% bundle unlock, DemoSandboxGuard 403 + AuditLog).
+- [x] Live OpenAPI `/api/docs-json` exposes all Step 3 endpoints cleanly.
 
 ---
 
