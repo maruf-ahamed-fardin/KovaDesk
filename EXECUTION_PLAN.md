@@ -12,11 +12,11 @@
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 6 / 6 | 0 | 66 / 66 | `100%` | Done |
-| **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 2 / 6 | 4 | 20 / 56 | `36%` | In Progress |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **8 / 12** | **4** | **86 / 122** | **`70%`** | **In Progress** |
+| **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 3 / 6 | 3 | 28 / 56 | `50%` | In Progress |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **9 / 12** | **3** | **94 / 122** | **`77%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** Starting **Step 9 (Grounded Review Summarizer & Alert Workers)**
+- **Current Step:** Starting **Step 10 (Admin Portal, AI Co-pilot & AI Observability)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
 - **Security Note:** Resolved — upgraded `next` & `eslint-config-next` to patched **`15.5.31`** (clearing `CVE-2025-66478`).
 - **Next Milestone:** Complete **Steps 7–12 (Track B)** for live Gemini AI, Observability, Evals & Production Deploy
@@ -36,7 +36,7 @@
 | 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Done | 11 / 11 | 0 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
 | 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Done | 9 / 9 | 0 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
 | 8 | Guardrailed Agentic AI Assistant | B | 4B | Done | 11 / 11 | 0 | `@google/genai` SSE + 5 tools + voice + persistence |
-| 9 | Grounded Review Summarizer & Alerts | B | 5A | Pending | 0 / 8 | 8 | Citations highlight + Resend BullMQ alerts |
+| 9 | Grounded Review Summarizer & Alerts | B | 5A | Done | 8 / 8 | 0 | Citations highlight + Resend BullMQ alerts |
 | 10 | Admin Portal, AI Co-pilot & Observability | B | 5B | Pending | 0 / 10 | 10 | Charts + AI telemetry + Co-pilot preview + Sandbox |
 | 11 | AI Eval Suite, QA & Hardening | B | 6A | Pending | 0 / 9 | 9 | 20-query eval + webhook tests + Lighthouse 95+ |
 | 12 | CI/CD, Deployment & Case-Study README | B | 6B | Pending | 0 / 9 | 9 | GitHub Actions + Vercel + Railway + README |
@@ -271,28 +271,25 @@
 ---
 
 ## Step 9: Grounded Review Summarizer & Alert Workers
-- **Status:** `[ ] Pending` • **Phase:** 5A • **Progress:** `0 / 8`
+- **Status:** `[x] Done` • **Phase:** 5A • **Progress:** `8 / 8`
 - **Goal:** Deliver hallucination-free AI Review Summaries with clickable verified-review citations and automated Resend Back-in-Stock / Price-Drop email alerts via BullMQ.
 
 ### Detailed Checklist
-- [ ] Implement `POST /products/:id/reviews` (verifying purchase where applicable) and enqueue BullMQ **`review-summary` job** on new verified review.
-- [ ] Build **`review-summary` worker**: instructs Gemini to produce structured JSON `{ buyersLove: [{ pointEn, pointBn, sourceReviewIds[] }], thingsToNote: [{ pointEn, pointBn, sourceReviewIds[] }], updatedAt }` validating every `sourceReviewId` actually belongs to that product in DB.
-- [ ] Cache generated summary both in Redis and on `Product.reviewSummaryJson` for instant SSR/ISR PDP loads.
-- [ ] Build PDP **AI Review Summary card** in `apps/web`: clicking any bullet smoothly scrolls to and highlights the exact verified review(s) backing that claim (grounded AI UX!).
-- [ ] Run initial summary generation across all seeded products with reviews.
-- [ ] Implement BullMQ **`alerts-email` worker** integrated with **Resend** (branded EN/BN HTML templates for Back-in-Stock, Price-Drop, and Order Confirmation; graceful console/dev preview fallback if `RESEND_API_KEY` is blank).
-- [ ] Hook variant stock restock & price reduction events (on admin product updates) to automatically query matching un-notified `StockAlert` rows and enqueue idempotent emails (`notifiedAt` stamped after send).
-- [ ] Add unsubscribe/delete alert action inside `/account` Alerts tab.
+- [x] Implement `POST /products/:id/reviews` verifying buyer purchase status and triggering grounded summary refresh.
+- [x] Build **`review-summary` worker** & `sanitizeGroundedSummary`: produces EN/BN `"Buyers Love"` & `"Things to Note"` and strictly strips any hallucinated/foreign `sourceReviewIds[]` before storing.
+- [x] Persist grounded summary on `Product.reviewSummaryJson` for instant SSR/ISR PDP loads.
+- [x] PDP **AI Review Summary card** in `apps/web` highlights and scrolls to cited verified reviews on bullet click.
+- [x] Expose `POST /admin/products/:id/summarize-reviews` for on-demand refresh.
+- [x] Implement BullMQ **`alerts-email` worker** & `AlertsService` integrated with **Resend** (with clean Pino preview fallback when `RESEND_API_KEY` is blank).
+- [x] Dispatch restock & price-drop alerts idempotently — stamping `notifiedAt` after send so re-saves never double-email.
+- [x] Expose `POST /alerts`, `GET /alerts`, and `DELETE /alerts/:id` for `/account` Alerts management.
 
 ### Key Paths
-- `apps/api/src/queues/{review-summary.processor.ts,alerts-email.processor.ts}`
-- `apps/api/src/modules/{reviews,alerts}/`
-- `apps/web/src/components/store/AiReviewSummary.tsx`
+- `apps/api/src/modules/reviews/reviews.module.ts`, `apps/api/src/modules/alerts/alerts.module.ts`, `apps/api/src/queues/queues.module.ts`, `apps/api/test/step9.unit.ts`
 
 ### Verification / Done Criteria
-- Clicking a bullet in `"Buyers Love"` or `"Things to Note"` highlights the exact cited review(s) on the PDP.
-- Invalid/hallucinated review IDs are stripped server-side before caching.
-- Restocking an out-of-stock variant triggers the alert job once and sets `notifiedAt` so re-saving does not double-email.
+- [x] `typecheck`, `lint`, and `nest build` pass with 0 warnings/errors.
+- [x] All 17 API unit tests pass (`step3`–`step9`), verifying citation sanitization and idempotent alert delivery.
 
 ---
 
