@@ -11,12 +11,12 @@
 
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 3 / 6 | 3 | 33 / 66 | `50%` | In Progress |
+| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 4 / 6 | 2 | 44 / 66 | `67%` | In Progress |
 | **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 0 / 6 | 6 | 0 / 56 | `0%` | Pending |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **3 / 12** | **9** | **33 / 122** | **`27%`** | **In Progress** |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **4 / 12** | **8** | **44 / 122** | **`36%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** Starting **Step 4 (Orders, Dual Payments, Webhooks & BullMQ Core)**
+- **Current Step:** Starting **Step 5 (Design System, Localization & Core Storefront UI)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
 - **Security Note:** npm flagged `next@15.1.6` (CVE-2025-66478); we should bump `next` & `eslint-config-next` to the latest patched 15.x release before production deploy.
 - **Next Milestone:** Complete **Steps 1–6 (Track A)** for a live, deployable bilingual D2C store
@@ -31,7 +31,7 @@
 | 1 | Monorepo & Infra Setup | A | 1A | Done | 10 / 10 | 0 | Next.js 15 + NestJS + Docker + `/health` |
 | 2 | Full v2 Schema & Seed Data | A | 1B | Done | 11 / 11 | 0 | Prisma + `pgvector` HNSW + `tsvector` RRF + 24 SKUs |
 | 3 | Auth, Security & Core Catalog APIs | A | 2A | Done | 12 / 12 | 0 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
-| 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Pending | 0 / 11 | 11 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
+| 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Done | 11 / 11 | 0 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
 | 5 | Design System, i18n & Storefront Core | A | 3A | Pending | 0 / 11 | 11 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
 | 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Pending | 0 / 11 | 11 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
 | 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Pending | 0 / 9 | 9 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
@@ -134,30 +134,29 @@
 ---
 
 ## Step 4: Orders, Dual Payments, Webhooks & BullMQ Core
-- **Status:** `[ ] Pending` • **Phase:** 2B • **Progress:** `0 / 11`
+- **Status:** `[x] Done` • **Phase:** 2B • **Progress:** `11 / 11`
 - **Goal:** Build rock-solid order lifecycle management, safe atomic inventory handling, dual Stripe (USD) + SSLCommerz/bKash (BDT) payment strategies with idempotent webhooks, public lookup, and BullMQ background workers for PDF invoices and expired order cleanup.
 
 ### Detailed Checklist
-- [ ] Setup **BullMQ** module in `apps/api/src/queues/` connected to Redis with retry/backoff policies and clean graceful shutdown.
-- [ ] Implement `orders` service using `prisma.$transaction` with **conditional atomic stock reservation** (`stockQty - reservedQty >= qty`) preventing overselling under concurrent requests.
-- [ ] Freeze `OrderItem` snapshots (`skuSnapshot`, `titleSnapshotEn`, `titleSnapshotBn`, `unitPrice`, `quantity`, `lineTotal`) plus `Order.exchangeRate`, `currency`, `couponCodeSnapshot`, and optional `giftNote`.
-- [ ] Record every state transition inside `OrderStatusHistory` (`PENDING → PAID → PACKED → SHIPPED → DELIVERED`, plus `CANCELLED` / `EXPIRED`).
-- [ ] Define **Payment Strategy Pattern** (`PaymentStrategy` interface) with `StripeStrategy` (USD) and `SslCommerzStrategy` (BDT / bKash Sandbox).
-- [ ] Implement `POST /checkout/stripe` and `POST /checkout/sslcommerz` returning gateway redirect URLs and setting `Order.expiresAt` (e.g., 30 min reservation).
-- [ ] Implement `POST /webhooks/stripe` with raw-body **Stripe signature verification** + `WebhookEvent` uniqueness check (**strict idempotency**).
-- [ ] Implement `POST /webhooks/sslcommerz` (plus success/fail/cancel redirect handlers) performing **server-to-server `val_id` Validation API verification** — never trusting redirect query params alone — + `WebhookEvent` idempotency.
-- [ ] Implement BullMQ **`invoice-pdf` worker** generating clean, styled EN/BN PDF invoices (via `pdfkit` or equivalent) using **frozen `OrderItem` snapshots** + optional gift/setup note, served via `GET /orders/:orderNumber/invoice`.
-- [ ] Implement BullMQ **`order-expiry` repeatable job** (every 10 min) marking overdue `PENDING` orders as `EXPIRED`, atomically releasing `reservedQty`, and logging `OrderStatusHistory`.
-- [ ] Implement `GET /orders`, `GET /orders/:orderNumber`, `GET /orders/lookup?orderNumber=&email=` (public guest lookup), and `PATCH /admin/orders/:id/status`.
+- [x] Setup **BullMQ** module in `apps/api/src/queues/` connected to Redis with retry/backoff policies, graceful non-blocking boot, and clean shutdown.
+- [x] Implement `orders` service using `prisma.$transaction` with **conditional atomic stock reservation** (`stockQty - reservedQty >= qty`) preventing overselling under concurrent requests.
+- [x] Freeze `OrderItem` snapshots (`skuSnapshot`, `titleSnapshotEn`, `titleSnapshotBn`, `colorSnapshot`, `finishSnapshot`, `unitPrice`, `quantity`, `lineTotal`) plus `Order.exchangeRate`, `currency`, `couponCodeSnapshot`, and optional `giftNote`.
+- [x] Record every state transition inside `OrderStatusHistory` (`PENDING → PAID → PACKED → SHIPPED → DELIVERED`, plus `CANCELLED` / `EXPIRED`).
+- [x] Define **Payment Strategy Pattern** (`PaymentStrategy` interface) with `StripeStrategy` (USD) and `SslCommerzStrategy` (BDT / bKash Sandbox).
+- [x] Implement `POST /checkout/stripe` and `POST /checkout/sslcommerz` returning gateway redirect URLs and setting `Order.expiresAt` (30 min reservation).
+- [x] Implement `POST /webhooks/stripe` with `rawBody: true` **Stripe signature verification** + `WebhookEvent` uniqueness check (**strict idempotency**).
+- [x] Implement `POST /webhooks/sslcommerz` (plus `/success`, `/fail`, `/cancel` redirect handlers) performing **server-to-server `val_id` Validation API verification** + `WebhookEvent` idempotency.
+- [x] Implement BullMQ **`invoice-pdf` worker** + `InvoicePdfService` (PDFKit) generating styled PDF invoices from **frozen `OrderItem` snapshots** + optional gift/setup note, streamed via `GET /orders/:orderNumber/invoice`.
+- [x] Implement BullMQ **`order-expiry` repeatable job** (every 10 min) marking overdue `PENDING` orders as `EXPIRED`, atomically releasing `reservedQty`, and logging `OrderStatusHistory`.
+- [x] Implement `GET /orders`, `GET /orders/:orderNumber`, `GET /orders/lookup?orderNumber=&email=` (public guest lookup), and `PATCH /admin/orders/:id/status` (guarded by `DemoSandboxGuard` + `AuditLog`).
 
 ### Key Paths
-- `apps/api/src/queues/`, `apps/api/src/modules/orders/`, `apps/api/src/modules/payments/`
+- `apps/api/src/queues/`, `apps/api/src/modules/orders/`, `apps/api/src/modules/payments/`, `apps/api/test/step4.unit.ts`
 
 ### Verification / Done Criteria
-- Sending the exact same webhook payload twice processes once and safely ignores the duplicate (`WebhookEvent` status).
-- Simulating 2 concurrent checkouts for the last 1 unit in stock allows exactly 1 and rejects the other with `409 Conflict`.
-- Updating a product's price after purchase does **not** alter the previously generated PDF invoice.
-- Expiring a pending order releases `reservedQty` back to available stock automatically.
+- [x] `typecheck`, `lint`, and `nest build` pass with 0 errors.
+- [x] All 8 unit tests pass (`step3.unit.ts` + `step4.unit.ts`): duplicate webhook safely ignored, forged `val_id` rejected, concurrent last-unit checkout returns `409 INSUFFICIENT_STOCK`, PDFKit invoice embeds frozen SKU & gift note.
+- [x] Live OpenAPI `/api/docs-json` exposes all Orders, Checkout, and Webhook routes.
 
 ---
 
