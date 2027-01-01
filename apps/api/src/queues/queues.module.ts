@@ -6,6 +6,7 @@ import { OrderStatus } from "@prisma/client";
 import { Queue, Worker } from "bullmq";
 import IORedis from "ioredis";
 import type { EnvConfig } from "../common";
+import { EmbeddingsService } from "../modules/ai/embeddings.service";
 import { PrismaService } from "../modules/prisma/prisma.service";
 import { InvoicePdfService } from "./invoice-pdf.service";
 import { QUEUE_NAMES } from "./queues.constants";
@@ -16,13 +17,16 @@ export class QueuesService implements OnModuleInit, OnModuleDestroy {
   private connection: IORedis | null = null;
   private invoiceQueue: Queue | null = null;
   private expiryQueue: Queue | null = null;
+  private embeddingsQueue: Queue | null = null;
   private invoiceWorker: Worker | null = null;
   private expiryWorker: Worker | null = null;
+  private embeddingsWorker: Worker | null = null;
 
   constructor(
     private readonly config: ConfigService<EnvConfig, true>,
     private readonly prisma: PrismaService,
     private readonly invoicePdf: InvoicePdfService,
+    private readonly embeddings: EmbeddingsService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -64,6 +68,15 @@ export class QueuesService implements OnModuleInit, OnModuleDestroy {
         connection: conn.duplicate({ maxRetriesPerRequest: null }),
       });
 
+      this.embeddingsQueue = new Queue(QUEUE_NAMES.EMBEDDINGS, {
+        connection: conn.duplicate({ maxRetriesPerRequest: null }),
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: "exponential", delay: 3000 },
+          removeOnComplete: 100,
+        },
+      });
+
       this.invoiceWorker = new Worker(
         QUEUE_NAMES.INVOICE_PDF,
         async (job) => {
@@ -82,13 +95,23 @@ export class QueuesService implements OnModuleInit, OnModuleDestroy {
         { connection: conn.duplicate({ maxRetriesPerRequest: null }), concurrency: 1 },
       );
 
+      this.embeddingsWorker = new Worker(
+        QUEUE_NAMES.EMBEDDINGS,
+        async (job) => {
+          const productId = String(job.data.productId ?? "");
+          if (!productId) return;
+          await this.embeddings.embedAndStoreProduct(productId);
+        },
+        { connection: conn.duplicate({ maxRetriesPerRequest: null }), concurrency: 2 },
+      );
+
       await this.expiryQueue.upsertJobScheduler(
         "release-expired-orders-every-10m",
         { every: 10 * 60 * 1000 },
         { name: "release-expired-orders", data: {} },
       );
 
-      this.logger.log("BullMQ queues and workers started (invoice-pdf, order-expiry)");
+      this.logger.log("BullMQ queues and workers started (invoice-pdf, order-expiry, embeddings)");
     } catch (error) {
       this.logger.warn(
         `BullMQ workers deferred (Redis unreachable): ${
@@ -106,6 +129,14 @@ export class QueuesService implements OnModuleInit, OnModuleDestroy {
     }
     // Graceful inline fallback if Redis/BullMQ is offline
     await this.processInvoicePdfJob(orderId);
+  }
+
+  async enqueueEmbedding(productId: string): Promise<void> {
+    if (this.embeddingsQueue) {
+      await this.embeddingsQueue.add("embed-product", { productId });
+      return;
+    }
+    await this.embeddings.embedAndStoreProduct(productId);
   }
 
   async processInvoicePdfJob(orderId: string): Promise<string | null> {
@@ -205,8 +236,10 @@ export class QueuesService implements OnModuleInit, OnModuleDestroy {
     await Promise.allSettled([
       this.invoiceWorker?.close(),
       this.expiryWorker?.close(),
+      this.embeddingsWorker?.close(),
       this.invoiceQueue?.close(),
       this.expiryQueue?.close(),
+      this.embeddingsQueue?.close(),
       this.connection?.quit(),
     ]);
   }

@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AssistantDrawer } from "@/components/ai/AssistantDrawer";
+import { VisualSearchModal } from "@/components/ai/VisualSearchModal";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { CommandPalette } from "@/components/store/CommandPalette";
 import { CompareDrawer } from "@/components/store/CompareDrawer";
@@ -100,6 +101,7 @@ export default async function LocaleLayout({
           <CompareDrawer locale={typedLocale} />
           <CommandPalette locale={typedLocale} />
           <AssistantDrawer locale={typedLocale} />
+          <VisualSearchModal locale={typedLocale} />
         </NextIntlClientProvider>
       </body>
     </html>

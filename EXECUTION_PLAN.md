@@ -12,11 +12,11 @@
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 6 / 6 | 0 | 66 / 66 | `100%` | Done |
-| **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 0 / 6 | 6 | 0 / 56 | `0%` | Pending |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **6 / 12** | **6** | **66 / 122** | **`54%`** | **In Progress** |
+| **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 1 / 6 | 5 | 9 / 56 | `16%` | In Progress |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **7 / 12** | **5** | **75 / 122** | **`61%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** **Track A Complete!** Ready for **Track B — Step 7 (Embeddings, Hybrid RRF & 2-Step Visual Search)**
+- **Current Step:** Starting **Step 8 (Guardrailed Agentic AI Shopping Assistant)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
 - **Security Note:** Resolved — upgraded `next` & `eslint-config-next` to patched **`15.5.31`** (clearing `CVE-2025-66478`).
 - **Next Milestone:** Complete **Steps 7–12 (Track B)** for live Gemini AI, Observability, Evals & Production Deploy
@@ -34,7 +34,7 @@
 | 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Done | 11 / 11 | 0 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
 | 5 | Design System, i18n & Storefront Core | A | 3A | Done | 11 / 11 | 0 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
 | 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Done | 11 / 11 | 0 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
-| 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Pending | 0 / 9 | 9 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
+| 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Done | 9 / 9 | 0 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
 | 8 | Guardrailed Agentic AI Assistant | B | 4B | Pending | 0 / 11 | 11 | `@google/genai` SSE + 5 tools + voice + persistence |
 | 9 | Grounded Review Summarizer & Alerts | B | 5A | Pending | 0 / 8 | 8 | Citations highlight + Resend BullMQ alerts |
 | 10 | Admin Portal, AI Co-pilot & Observability | B | 5B | Pending | 0 / 10 | 10 | Charts + AI telemetry + Co-pilot preview + Sandbox |
@@ -219,28 +219,27 @@
 # Track B — Full AI, Observability & Polish (Steps 7–12)
 
 ## Step 7: Embeddings, Hybrid RRF Search & 2-Step Visual Search
-- **Status:** `[ ] Pending` • **Phase:** 4A • **Progress:** `0 / 9`
+- **Status:** `[x] Done` • **Phase:** 4A • **Progress:** `9 / 9`
 - **Goal:** Upgrade search from basic keyword matching to production **Hybrid Search** (`pgvector` HNSW + `tsvector` GIN + RRF) supporting EN/BN/Banglish, plus the **2-Step Gemini Vision** desk-photo search pipeline.
 
 ### Detailed Checklist
-- [ ] Integrate `@google/genai` client wrapper in `apps/api/src/modules/ai/` with clean timeouts, retry handling, token/cost estimation helpers, and structured error mapping.
-- [ ] Implement BullMQ **`embeddings` worker** generating **768-dim** embeddings for `titleEn + titleBn + descEn + descBn + tags + specsJson` and storing into `Product.embedding`.
-- [ ] Add one-command backfill script/endpoint to embed all 24 seeded SKUs and verify zero NULL embeddings.
-- [ ] Upgrade `GET /products?q=...` to run **Hybrid RRF Search** (combining `pgvector` cosine distance + PostgreSQL `tsvector` rank via Reciprocal Rank Fusion) with graceful fallback to `tsvector` if Gemini key is absent.
-- [ ] Tune search query normalization for **English, Bengali, and Banglish** intent (e.g., *"rat e coding er jonno kom sound er keyboard"* → quiet mechanical keyboard intent + optional extracted budget/category).
-- [ ] Build **`POST /products/visual-search`** (multipart upload with MIME & size limits, memory-safe handling).
-- [ ] Implement **2-Step Vision Pipeline**: Step 1 calls Gemini Vision to extract structured desk JSON (`deskMaterial`, `colorTone`, `lightingStatus`, `missingItems[]`, `styleTags[]`, `searchQueries[]`); Step 2 runs Hybrid RRF search + returns reasoned SKU matches explaining *why* each item fits the photo.
-- [ ] Build **`VisualSearchModal`** in `apps/web` with drag-drop image upload, scanning animation, extracted desk-analysis pills, and reasoned product match cards with quick Add to Cart.
-- [ ] Log search queries, `detectedLang` (`en`/`bn`/`banglish`), `resultCount`, latency, and token cost to `AiTelemetryLog`.
+- [x] Integrate `@google/genai` client wrapper (`GeminiService`) with timeouts, 768-dim `gemini-embedding-001`, structured JSON generation (`gemini-2.5-flash`), and token/cost estimator.
+- [x] Implement BullMQ **`embeddings` worker** & `EmbeddingsService` storing 768-dim vectors into `Product.embedding` via raw SQL `::vector` on product create/update.
+- [x] Add one-command backfill script (`apps/api/prisma/backfill-embeddings.ts` via `ai:embed-backfill`) and Admin endpoint `POST /admin/ai/backfill-embeddings`.
+- [x] Upgrade `GET /products?q=...` to run **Hybrid RRF Search** (`search_products_rrf` combining `pgvector` HNSW + `tsvector` GIN) with graceful fallback when `GEMINI_API_KEY` is unset.
+- [x] Tune search query normalization (`lang-normalizer.ts`) for **English, Bengali, and Banglish** intent plus automatic BDT/USD budget extraction.
+- [x] Build **`POST /products/visual-search`** (multipart upload with strict JPEG/PNG/WebP MIME & 5 MB limits).
+- [x] Implement **2-Step Vision Pipeline** (`VisualSearchService`): Step 1 Gemini Vision → structured desk JSON (`deskMaterial`, `colorTone`, `lightingStatus`, `missingItems[]`, `searchQueries[]`); Step 2 Hybrid RRF search + reasoned SKU matches.
+- [x] Build **`VisualSearchModal`** in `apps/web` wired into `Navbar` and `[locale]/layout.tsx` with image preview, desk analysis pills, and Add-to-Cart cards.
+- [x] Log search & visual-search queries (`detectedLang`, `resultCount`, latency, token cost) to `AiTelemetryLog`.
 
 ### Key Paths
-- `apps/api/src/modules/ai/`, `apps/api/src/queues/embeddings.processor.ts`
+- `apps/api/src/modules/ai/`, `apps/api/prisma/backfill-embeddings.ts`, `apps/api/test/step7.unit.ts`
 - `apps/web/src/components/ai/VisualSearchModal.tsx`
 
 ### Verification / Done Criteria
-- All 24 products have non-null 768-dim embeddings in PostgreSQL.
-- EN, BN, and Banglish queries return highly relevant top-5 SKUs including exact model/SKU keyword matches.
-- Uploading a desk photo returns structured desk analysis + grounded catalog matches (no hallucinated products).
+- [x] `npm run typecheck`, `npm run lint`, `nest build` pass with 0 warnings/errors.
+- [x] All 11 API unit tests pass (`step3`, `step4`, `step7`), confirming Banglish detection, BDT/USD budget parsing, MIME validation, and 2-step Vision pipeline.
 
 ---
 

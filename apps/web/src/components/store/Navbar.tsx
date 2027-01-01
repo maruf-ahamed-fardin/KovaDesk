@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeftRight,
+  Camera,
   Heart,
   Search,
   ShoppingBag,
@@ -34,6 +35,7 @@ export function Navbar({ locale }: { locale: Locale }) {
     setCartOpen,
     setCompareOpen,
     setCommandOpen,
+    setVisualSearchOpen,
     openAssistant,
     demoLogin,
     signOut,
@@ -135,6 +137,17 @@ export function Navbar({ locale }: { locale: Locale }) {
             title="Switch currency"
           >
             {currency === "USD" ? "$ USD" : "৳ BDT"}
+          </button>
+
+          {/* Visual Desk Search */}
+          <button
+            type="button"
+            onClick={() => setVisualSearchOpen(true)}
+            className="hidden items-center gap-1 rounded-md border border-border bg-white px-2 py-1.5 text-xs font-medium text-ink transition hover:bg-secondary sm:inline-flex"
+            title={locale === "bn" ? "ডেস্কের ছবি দিয়ে খুঁজুন" : "Visual Desk Photo Search"}
+            aria-label="Visual Desk Search"
+          >
+            <Camera className="h-3.5 w-3.5 text-accent" />
           </button>
 
           {/* AI Advisor */}
