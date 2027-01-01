@@ -456,7 +456,7 @@ const RAW_24: CompactProductDef[] = [
     tags: ["desk mat", "mouse pad", "felt mat", "wool", "acoustic", "quiet"],
     altEn: "Charcoal Merino wool felt XL desk mat",
     altBn: "চারকোল মেরিনো উল ফেল্ট এক্সএল ডেস্ক ম্যাট",
-    images: [img("1616628188502-4a83b1c0e890")],
+    images: [img("1498050108023-c5249f4df085")],
     variants: [
       { sku: "KVD-MAT-CHR", color: "Charcoal", hex: "#334155", finish: "felt", stock: 26 },
       { sku: "KVD-MAT-ASH", color: "Light Slate", hex: "#CBD5E1", finish: "felt", stock: 11 },
@@ -504,7 +504,7 @@ const RAW_24: CompactProductDef[] = [
     tags: ["dock", "thunderbolt 4", "usb-c hub", "96w", "single cable", "macbook dock"],
     altEn: "Anodized aluminum 11-in-1 Thunderbolt 4 studio dock",
     altBn: "অ্যানোডাইজড অ্যালুমিনিয়াম ১১-ইন-১ থান্ডারবোল্ট ৪ স্টুডিও ডক",
-    images: [img("1625842268584-8f32962367e1")],
+    images: [img("1531297484001-80022131f5a1")],
     variants: [
       { sku: "KVD-DCK-TB4-SLT", color: "Space Slate", hex: "#334155", finish: "anodized", stock: 8 },
       { sku: "KVD-DCK-TB4-OBS", color: "Obsidian Black", hex: "#0F172A", finish: "anodized", stock: 0, dUsd: 10, dBdt: 1200, etaDays: 7 },
@@ -593,7 +593,7 @@ const RAW_24: CompactProductDef[] = [
     tags: ["wireless charger", "qi2", "magsafe", "3-in-1", "phone stand"],
     altEn: "Minimalist 3-in-1 Qi2 magnetic wireless charging stand",
     altBn: "মিনিমালিস্ট ৩-ইন-১ Qi2 ম্যাগনেটিক ওয়্যারলেস চার্জিং স্ট্যান্ড",
-    images: [img("1591290619762-9b1c95704a7d")],
+    images: [img("1496181133206-80ce9b88a853")],
     variants: [
       { sku: "KVD-MAG-3N1-OBS", color: "Obsidian", hex: "#0F172A", finish: "anodized", stock: 12 },
       { sku: "KVD-MAG-3N1-SLV", color: "Silver", hex: "#CBD5E1", finish: "anodized", stock: 7 },
@@ -737,7 +737,7 @@ const PRESET_DEFS = [
     descEn: "Thunderbolt 4 96W studio dock paired with the 140W GaN power station and 240W USB4 braided cable.",
     descBn: "৯৬ ওয়াট থান্ডারবোল্ট ডক, ১৪০ ওয়াট GaN চার্জার ও ২৪০ ওয়াট USB4 ক্যাবলের নিরাপদ পাওয়ার বান্ডেল।",
     skus: ["KVD-DCK-TB4-SLT", "KVD-CHG-140-OBS", "KVD-CBL-U4-OBS"],
-    hero: img("1625842268584-8f32962367e1"),
+    hero: img("1531297484001-80022131f5a1"),
   },
 ];
 
