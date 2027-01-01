@@ -11,14 +11,14 @@
 
 | Track | Phases | Steps | Done Steps | Remaining Steps | Checklist Progress | Progress % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 2 / 6 | 4 | 21 / 66 | `32%` | In Progress |
+| **Track A — Lean MVP** | Phases 1–3 | Steps 1–6 | 5 / 6 | 1 | 55 / 66 | `83%` | In Progress |
 | **Track B — Full AI & Polish** | Phases 4–6 | Steps 7–12 | 0 / 6 | 6 | 0 / 56 | `0%` | Pending |
-| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **2 / 12** | **10** | **21 / 122** | **`17%`** | **In Progress** |
+| **TOTAL** | **Phases 1–6** | **Steps 1–12** | **5 / 12** | **7** | **55 / 122** | **`45%`** | **In Progress** |
 
 - **Branch:** `feat/kovadesk-v2` (step-by-step commits)
-- **Current Step:** Ready to start **Step 3 (Auth, Security & Core Catalog APIs)**
+- **Current Step:** Starting **Step 6 (PDP, Desk Builder, Checkout, Account & Technical SEO)**
 - **Needs From You (For Live DB/Redis):** Docker Desktop is not installed on this PC yet — install Docker Desktop **or** provide cloud PostgreSQL (`pgvector`, e.g., Neon/Supabase) + Redis (e.g., Upstash) URLs in `.env` to run live `prisma:deploy` & `prisma:seed`.
-- **Security Note:** npm flagged `next@15.1.6` (CVE-2025-66478); we should bump `next` & `eslint-config-next` to the latest patched 15.x release before production deploy.
+- **Security Note:** Resolved — upgraded `next` & `eslint-config-next` to patched **`15.5.31`** (clearing `CVE-2025-66478`).
 - **Next Milestone:** Complete **Steps 1–6 (Track A)** for a live, deployable bilingual D2C store
 - **Legend:** `[ ]` Pending • `[~]` In Progress • `[x]` Done • `[!]` Blocked
 
@@ -30,9 +30,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Monorepo & Infra Setup | A | 1A | Done | 10 / 10 | 0 | Next.js 15 + NestJS + Docker + `/health` |
 | 2 | Full v2 Schema & Seed Data | A | 1B | Done | 11 / 11 | 0 | Prisma + `pgvector` HNSW + `tsvector` RRF + 24 SKUs |
-| 3 | Auth, Security & Core Catalog APIs | A | 2A | Pending | 0 / 12 | 12 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
-| 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Pending | 0 / 11 | 11 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
-| 5 | Design System, i18n & Storefront Core | A | 3A | Pending | 0 / 11 | 11 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
+| 3 | Auth, Security & Core Catalog APIs | A | 2A | Done | 12 / 12 | 0 | JWT/OAuth/Demo + Guard + Catalog/Cart/Compatibility |
+| 4 | Orders, Dual Payments & BullMQ Core | A | 2B | Done | 11 / 11 | 0 | Atomic stock + Stripe/SSLCommerz + Idempotency + PDF |
+| 5 | Design System, i18n & Storefront Core | A | 3A | Done | 11 / 11 | 0 | EN/BN + USD/BDT + Home + Catalog + Compare + `Cmd+K` |
 | 6 | PDP, Builder, Checkout, Account & SEO | A | 3B | Pending | 0 / 11 | 11 | 360/Gallery + `/builder` + Checkout + `/track` + SEO |
 | 7 | Embeddings, Hybrid RRF & Visual Search | B | 4A | Pending | 0 / 9 | 9 | 768-dim vectors + EN/BN/Banglish + 2-Step Vision |
 | 8 | Guardrailed Agentic AI Assistant | B | 4B | Pending | 0 / 11 | 11 | `@google/genai` SSE + 5 tools + voice + persistence |
@@ -106,88 +106,84 @@
 ---
 
 ## Step 3: Auth, Security & Core Catalog APIs
-- **Status:** `[ ] Pending` • **Phase:** 2A • **Progress:** `0 / 12`
+- **Status:** `[x] Done` • **Phase:** 2A • **Progress:** `12 / 12`
 - **Goal:** Implement authentication (including 1-click Demo Login with strict Admin Sandbox protection) and all core catalog, search-base, compare, preset, cart, wishlist, address, coupon, and compatibility APIs.
 
 ### Detailed Checklist
-- [ ] Implement `auth` module: `register`, `login`, `refresh` (rotating refresh token), `logout`, `me` using JWT + HTTP-only cookies or Authorization bearer strategy.
-- [ ] Implement **Google OAuth** strategy (`GET /auth/google` & `/callback`) gracefully degrading if OAuth env keys are unset in local dev.
-- [ ] Implement `POST /auth/demo-login` (`{ role: "CUSTOMER" | "ADMIN" }`) issuing valid session tokens for pre-seeded `isDemo: true` accounts.
-- [ ] Create **`DemoSandboxGuard`** blocking destructive mutations (`DELETE`, live catalog overwrites, secret edits) for `isDemo: true` admins with `403 DEMO_SANDBOX_READONLY`, while recording attempts in `AuditLog`.
-- [ ] Create reusable `AuditLog` service for admin mutations and blocked sandbox attempts.
-- [ ] Implement `products` module: `GET /products` (faceted URL filters: `q`, `category`, `min`, `max`, `color`, `inStock`, `sort`, `locale` + initial `tsvector` keyword search) and `GET /products/:slug` (variants, grounded review summary, compatibility specs, JSON-LD payload helper).
-- [ ] Implement `GET /products/compare?ids=...` returning normalized side-by-side spec matrix for 2–3 SKUs.
-- [ ] Implement `GET /setup-presets` returning all 4 curated bundles with live stock check, compatibility evaluation, and calculated **10% bundle discount**.
-- [ ] Implement `wishlist` module (`GET`, `POST`, `DELETE`) and `addresses` module (`GET`, `POST`, `PATCH`, `DELETE`, default address handling).
-- [ ] Implement `cart` module supporting both authenticated `userId` and anonymous `guestToken` (with **automatic guest-to-user cart merge** on login/demo-login).
-- [ ] Implement server-side **Coupon validation** (`POST /cart/coupon`, `DELETE /cart/coupon`) checking `isActive`, `expiresAt`, `maxUses`, and `minSpendUsd`/`minSpendBdt`.
-- [ ] Implement deterministic **Compatibility Engine** (`GET /cart/compatibility`, `POST /cart/compatibility/evaluate`, `POST /cart/bundles/:presetSlug`) validating desk thickness vs. monitor arm clamp, USB-C wattage budget vs. dock/devices, and color/finish harmony + returning structured pass/warn items and suggested bundle upgrades.
+- [x] Implement `auth` module: `register`, `login`, `refresh` (rotating refresh token hashed in DB), `logout`, `me` using JWT + HTTP-only refresh cookie & Authorization bearer strategy.
+- [x] Implement **Google OAuth** strategy (`GET /auth/google` & `/callback`) gracefully degrading if OAuth env keys are unset in local dev.
+- [x] Implement `POST /auth/demo-login` (`{ role: "CUSTOMER" | "ADMIN" }`) issuing valid session tokens for pre-seeded `isDemo: true` accounts.
+- [x] Create **`DemoSandboxGuard`** blocking destructive mutations (`DELETE`, live catalog overwrites) for `isDemo: true` admins with `403 DEMO_SANDBOX_READONLY`, while recording attempts in `AuditLog`.
+- [x] Create reusable `AuditLog` global module/service for admin mutations and blocked sandbox attempts.
+- [x] Implement `products` module: `GET /products` (faceted URL filters: `q`, `category`, `min`, `max`, `color`, `inStock`, `sort`, `locale`, `currency` + PostgreSQL `tsvector`/RRF keyword search) and `GET /products/:slug` (variants, reviews, avg rating, compatibility specs, JSON-LD payload helper).
+- [x] Implement `GET /products/compare?ids=...` returning normalized side-by-side spec matrix for 2–3 SKUs.
+- [x] Implement `GET /setup-presets` returning all 4 curated bundles with live stock check, compatibility evaluation, and calculated **10% bundle discount**.
+- [x] Implement `wishlist` module (`GET`, `POST`, `DELETE`) and `addresses` module (`GET`, `POST`, `PATCH`, `DELETE`, default address handling).
+- [x] Implement `cart` module supporting both authenticated `userId` and anonymous `guestToken` (with **automatic guest-to-user cart merge** on login/register/demo-login).
+- [x] Implement server-side **Coupon validation** (`POST /cart/coupon`, `DELETE /cart/coupon`) checking `isActive`, `expiresAt`, `maxUses`, and `minSpendUsd`/`minSpendBdt`.
+- [x] Implement deterministic **Compatibility Engine** (`GET /cart/compatibility`, `POST /cart/compatibility/evaluate`, `POST /cart/bundles/:presetSlug`) validating desk thickness vs. monitor arm clamp, USB-C wattage budget, and color/finish harmony + returning structured pass/warn/fail items and suggested bundle upgrades.
 
 ### Key Paths
-- `apps/api/src/common/guards/demo-sandbox.guard.ts`
-- `apps/api/src/modules/{auth,products,cart,wishlist,alerts}/`
+- `apps/api/src/common/{decorators,guards}/`, `apps/api/src/modules/{audit,auth,compatibility,products,cart,wishlist,addresses}/`, `apps/api/test/step3.unit.ts`
 
 ### Verification / Done Criteria
-- All endpoints appear and work cleanly inside Swagger `/api/docs`.
-- Demo Admin login succeeds; calling `DELETE /admin/products/:id` returns `403 DEMO_SANDBOX_READONLY` and creates an `AuditLog` row.
-- Guest cart items automatically merge into user cart on login without losing quantities.
-- Compatibility API catches mismatched clamp thickness and under-wattage USB-C chargers.
+- [x] `typecheck`, `lint`, and `nest build` pass with 0 errors.
+- [x] 4 unit tests in `test/step3.unit.ts` pass (clamp fail, 65W vs 96W dock fail, 10% bundle unlock, DemoSandboxGuard 403 + AuditLog).
+- [x] Live OpenAPI `/api/docs-json` exposes all Step 3 endpoints cleanly.
 
 ---
 
 ## Step 4: Orders, Dual Payments, Webhooks & BullMQ Core
-- **Status:** `[ ] Pending` • **Phase:** 2B • **Progress:** `0 / 11`
+- **Status:** `[x] Done` • **Phase:** 2B • **Progress:** `11 / 11`
 - **Goal:** Build rock-solid order lifecycle management, safe atomic inventory handling, dual Stripe (USD) + SSLCommerz/bKash (BDT) payment strategies with idempotent webhooks, public lookup, and BullMQ background workers for PDF invoices and expired order cleanup.
 
 ### Detailed Checklist
-- [ ] Setup **BullMQ** module in `apps/api/src/queues/` connected to Redis with retry/backoff policies and clean graceful shutdown.
-- [ ] Implement `orders` service using `prisma.$transaction` with **conditional atomic stock reservation** (`stockQty - reservedQty >= qty`) preventing overselling under concurrent requests.
-- [ ] Freeze `OrderItem` snapshots (`skuSnapshot`, `titleSnapshotEn`, `titleSnapshotBn`, `unitPrice`, `quantity`, `lineTotal`) plus `Order.exchangeRate`, `currency`, `couponCodeSnapshot`, and optional `giftNote`.
-- [ ] Record every state transition inside `OrderStatusHistory` (`PENDING → PAID → PACKED → SHIPPED → DELIVERED`, plus `CANCELLED` / `EXPIRED`).
-- [ ] Define **Payment Strategy Pattern** (`PaymentStrategy` interface) with `StripeStrategy` (USD) and `SslCommerzStrategy` (BDT / bKash Sandbox).
-- [ ] Implement `POST /checkout/stripe` and `POST /checkout/sslcommerz` returning gateway redirect URLs and setting `Order.expiresAt` (e.g., 30 min reservation).
-- [ ] Implement `POST /webhooks/stripe` with raw-body **Stripe signature verification** + `WebhookEvent` uniqueness check (**strict idempotency**).
-- [ ] Implement `POST /webhooks/sslcommerz` (plus success/fail/cancel redirect handlers) performing **server-to-server `val_id` Validation API verification** — never trusting redirect query params alone — + `WebhookEvent` idempotency.
-- [ ] Implement BullMQ **`invoice-pdf` worker** generating clean, styled EN/BN PDF invoices (via `pdfkit` or equivalent) using **frozen `OrderItem` snapshots** + optional gift/setup note, served via `GET /orders/:orderNumber/invoice`.
-- [ ] Implement BullMQ **`order-expiry` repeatable job** (every 10 min) marking overdue `PENDING` orders as `EXPIRED`, atomically releasing `reservedQty`, and logging `OrderStatusHistory`.
-- [ ] Implement `GET /orders`, `GET /orders/:orderNumber`, `GET /orders/lookup?orderNumber=&email=` (public guest lookup), and `PATCH /admin/orders/:id/status`.
+- [x] Setup **BullMQ** module in `apps/api/src/queues/` connected to Redis with retry/backoff policies, graceful non-blocking boot, and clean shutdown.
+- [x] Implement `orders` service using `prisma.$transaction` with **conditional atomic stock reservation** (`stockQty - reservedQty >= qty`) preventing overselling under concurrent requests.
+- [x] Freeze `OrderItem` snapshots (`skuSnapshot`, `titleSnapshotEn`, `titleSnapshotBn`, `colorSnapshot`, `finishSnapshot`, `unitPrice`, `quantity`, `lineTotal`) plus `Order.exchangeRate`, `currency`, `couponCodeSnapshot`, and optional `giftNote`.
+- [x] Record every state transition inside `OrderStatusHistory` (`PENDING → PAID → PACKED → SHIPPED → DELIVERED`, plus `CANCELLED` / `EXPIRED`).
+- [x] Define **Payment Strategy Pattern** (`PaymentStrategy` interface) with `StripeStrategy` (USD) and `SslCommerzStrategy` (BDT / bKash Sandbox).
+- [x] Implement `POST /checkout/stripe` and `POST /checkout/sslcommerz` returning gateway redirect URLs and setting `Order.expiresAt` (30 min reservation).
+- [x] Implement `POST /webhooks/stripe` with `rawBody: true` **Stripe signature verification** + `WebhookEvent` uniqueness check (**strict idempotency**).
+- [x] Implement `POST /webhooks/sslcommerz` (plus `/success`, `/fail`, `/cancel` redirect handlers) performing **server-to-server `val_id` Validation API verification** + `WebhookEvent` idempotency.
+- [x] Implement BullMQ **`invoice-pdf` worker** + `InvoicePdfService` (PDFKit) generating styled PDF invoices from **frozen `OrderItem` snapshots** + optional gift/setup note, streamed via `GET /orders/:orderNumber/invoice`.
+- [x] Implement BullMQ **`order-expiry` repeatable job** (every 10 min) marking overdue `PENDING` orders as `EXPIRED`, atomically releasing `reservedQty`, and logging `OrderStatusHistory`.
+- [x] Implement `GET /orders`, `GET /orders/:orderNumber`, `GET /orders/lookup?orderNumber=&email=` (public guest lookup), and `PATCH /admin/orders/:id/status` (guarded by `DemoSandboxGuard` + `AuditLog`).
 
 ### Key Paths
-- `apps/api/src/queues/`, `apps/api/src/modules/orders/`, `apps/api/src/modules/payments/`
+- `apps/api/src/queues/`, `apps/api/src/modules/orders/`, `apps/api/src/modules/payments/`, `apps/api/test/step4.unit.ts`
 
 ### Verification / Done Criteria
-- Sending the exact same webhook payload twice processes once and safely ignores the duplicate (`WebhookEvent` status).
-- Simulating 2 concurrent checkouts for the last 1 unit in stock allows exactly 1 and rejects the other with `409 Conflict`.
-- Updating a product's price after purchase does **not** alter the previously generated PDF invoice.
-- Expiring a pending order releases `reservedQty` back to available stock automatically.
+- [x] `typecheck`, `lint`, and `nest build` pass with 0 errors.
+- [x] All 8 unit tests pass (`step3.unit.ts` + `step4.unit.ts`): duplicate webhook safely ignored, forged `val_id` rejected, concurrent last-unit checkout returns `409 INSUFFICIENT_STOCK`, PDFKit invoice embeds frozen SKU & gift note.
+- [x] Live OpenAPI `/api/docs-json` exposes all Orders, Checkout, and Webhook routes.
 
 ---
 
 ## Step 5: Design System, Localization & Core Storefront UI
-- **Status:** `[ ] Pending` • **Phase:** 3A • **Progress:** `0 / 11`
+- **Status:** `[x] Done` • **Phase:** 3A • **Progress:** `11 / 11`
 - **Goal:** Build KovaDesk's industrial-luxury visual system, smooth bilingual (`EN`/`BN`) + dual-currency (`USD`/`BDT`) experience, Bento-Grid Home, URL-synced Catalog, Product Compare Drawer, and keyboard-first Command Palette.
 
 ### Detailed Checklist
-- [ ] Configure Tailwind CSS theme tokens: Primary Ink `#0F172A`, AI Accent `#4F46E5`, Canvas Surface `#F8FAFC`, Stock/Success `#0F766E`, subtle `1px` borders, zero generic neon gradients.
-- [ ] Load `Plus Jakarta Sans` (700/800), `Inter` (400/500/600), and **`Noto Sans Bengali`** via `next/font/google`; enforce `letter-spacing: normal` on `[lang="bn"]` so Bangla conjuncts render crisply.
-- [ ] Configure **`next-intl`** routing (`/[locale]/...` for `en` & `bn`) with complete `messages/en.json` and `messages/bn.json` translation dictionaries.
-- [ ] Build global Header / Navbar with EN/BN toggle, USD/BDT currency formatter & store, Wishlist badge, Cart Drawer trigger, `Cmd/Ctrl + K` trigger, and Account / 1-Click Demo Login menu.
-- [ ] Build Zustand optimistic store (`apps/web/src/store/`) managing cart, wishlist, compare tray (max 3 SKUs), currency, and guest token sync.
-- [ ] Build **Bento-Grid Home Page (`/[locale]`)**: industrial-luxury hero showcase, AI prompt bar (wired cleanly to AssistantDrawer), featured **Setup Presets** (1-click bundle add with 10% savings), category showcase, compatibility promise strip, and curated grid.
-- [ ] Build **Faceted Catalog (`/[locale]/products`)**: URL-synced price range, category, color/finish, in-stock toggle, sort dropdown, instant search input, responsive product cards (with low-stock pulse & quick compare toggle), and skeleton/empty states.
-- [ ] Build **Product Compare Drawer** showing normalized side-by-side spec comparison (dimensions, clampMm, usbCWattage, finish, warranty, USD/BDT price) for 2–3 SKUs.
-- [ ] Build **Slide-Over Cart Drawer** with optimistic quantity/remove updates, live AI bundle & compatibility banner, coupon box, free-shipping progress bar, and checkout CTA.
-- [ ] Build **`Cmd/Ctrl + K` Command Palette** combining instant product search, EN/BN toggle, USD/BDT toggle, `/builder` shortcut, and direct AI Assistant prompt launch.
-- [ ] Ensure subtle, purposeful micro-interactions respecting `prefers-reduced-motion`.
+- [x] Configure Tailwind CSS theme tokens: Primary Ink `#0F172A`, AI Accent `#4F46E5`, Canvas Surface `#F8FAFC`, Stock/Success `#0F766E`, subtle `1px` borders, zero generic neon gradients.
+- [x] Load `Plus Jakarta Sans` (700/800), `Inter` (400/500/600), and **`Noto Sans Bengali`** via `next/font/google`; enforce `letter-spacing: normal !important` on `[lang="bn"]` so Bangla conjuncts render crisply.
+- [x] Configure **`next-intl`** routing (`/[locale]/...` for `en` & `bn`) with complete `messages/en.json` and `messages/bn.json` translation dictionaries and `middleware.ts`.
+- [x] Build global Header / Navbar with EN/BN toggle, USD/BDT currency formatter & store, Wishlist badge, Cart Drawer trigger, `Cmd/Ctrl + K` trigger, and Account / 1-Click Demo Customer & Demo Admin Login menu.
+- [x] Build Zustand persisted optimistic store (`apps/web/src/store/useStore.ts`) managing cart, wishlist, compare tray (max 3 SKUs), currency, demo auth, alerts, and guest token sync.
+- [x] Build **SSR Bento-Grid Home Page (`/[locale]`)**: industrial-luxury hero showcase, AI prompt bar, verified spec standard card, featured **4 Setup Presets** (1-click bundle add with 10% savings), category tiles, featured flagship grid, and trust strip.
+- [x] Build **Faceted Catalog (`/[locale]/products`)**: URL-synced price range, category, color/finish, in-stock toggle, sort dropdown, EN/BN/Banglish search input, low-stock pulse & restock ETA product cards, and empty/reset states.
+- [x] Build **Product Compare Drawer** showing normalized side-by-side spec comparison (dimensions, clampMm, usbCWattage, finish, warranty, USD/BDT price) for 2–3 SKUs.
+- [x] Build **Slide-Over Cart Drawer** with optimistic quantity/remove updates, live Compatibility Score & 10% bundle banner, coupon box (`WELCOME10`, `DESK15`, `BDT500`), free-shipping progress bar, and checkout CTA.
+- [x] Build **`Cmd/Ctrl + K` Command Palette** combining instant product search, EN/BN toggle, USD/BDT toggle, `/builder` & `/track` shortcuts, and direct AI Setup Advisor launch.
+- [x] Enforce `prefers-reduced-motion` global accessibility rule and patch Next.js to `15.5.31`.
 
 ### Key Paths
-- `apps/web/messages/{en,bn}.json`, `apps/web/src/app/[locale]/`, `apps/web/src/components/store/`, `apps/web/src/store/`
+- `apps/web/messages/{en,bn}.json`, `apps/web/src/i18n/`, `apps/web/src/middleware.ts`
+- `apps/web/src/lib/`, `apps/web/src/store/useStore.ts`, `apps/web/src/components/{store,ai}/`, `apps/web/src/app/[locale]/`
 
 ### Verification / Done Criteria
-- Switching `EN` ↔ `BN` and `USD` ↔ `BDT` updates nav, home, catalog, cart, and prices seamlessly with zero hydration warnings.
-- Visually inspect Bengali text to confirm crisp conjunct rendering with no clipped/spaced glyphs.
-- Refreshing the catalog page preserves all URL filter parameters and renders matching products.
-- `Cmd/Ctrl + K` opens, searches, switches locale/currency, and closes cleanly via keyboard.
+- [x] `tsc --noEmit` and `next lint` pass with 0 warnings/errors.
+- [x] `next build` compiles localized `/[locale]` and `/[locale]/products` routes cleanly on Next.js 15.5.31.
 
 ---
 

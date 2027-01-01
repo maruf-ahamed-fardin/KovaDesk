@@ -1,0 +1,124 @@
+{
+  "brand": {
+    "name": "KovaDesk",
+    "tagline": "Minimalist studio hardware engineered to work together."
+  },
+  "nav": {
+    "catalog": "Catalog",
+    "builder": "Desk Builder",
+    "track": "Track Order",
+    "account": "Account",
+    "searchPlaceholder": "Search gear, specs, or ask AI…",
+    "compare": "Compare",
+    "cart": "Cart",
+    "demoCustomer": "Demo Customer",
+    "demoAdmin": "Demo Admin",
+    "signOut": "Sign out"
+  },
+  "home": {
+    "badge": "24 Curated Studio Essentials",
+    "heroTitle": "Minimalist desk hardware built to work together.",
+    "heroSubtitle": "Ergonomic walnut surfaces, glare-free lighting, and acoustic-damped mechanical gear — every piece checked for clamp clearance, USB-C wattage headroom, and finish harmony.",
+    "ctaShop": "Shop Collection",
+    "ctaBuilder": "Launch Desk Builder",
+    "specTitle": "Verified Spec Standard",
+    "aiTag": "KovaDesk AI Setup Advisor",
+    "aiTitle": "Describe your desk, budget, or late-night workflow.",
+    "aiPlaceholder": "e.g. Quiet keyboard + warm monitor light under ৳15,000…",
+    "aiCta": "Ask Advisor",
+    "presetsTitle": "Curated Setup Bundles",
+    "presetsSubtitle": "Pre-verified desk ecosystems with an automatic 10% compatible bundle discount.",
+    "addBundle": "Add Bundle (10% Off)",
+    "categoriesTitle": "Curated Categories",
+    "featuredTitle": "Studio Flagships",
+    "viewAll": "View all 24 SKUs"
+  },
+  "categories": {
+    "ALL": "All Categories",
+    "DESKS_AND_ARMS": "Desks & Monitor Arms",
+    "TASK_LIGHTING": "Task Lighting",
+    "MECHANICAL_GEAR": "Mechanical Gear",
+    "DOCKS_AND_POWER": "Docks & Power"
+  },
+  "catalog": {
+    "title": "Curated Hardware Catalog",
+    "subtitle": "24 studio-grade desk pieces with live compatibility specs and variant stock.",
+    "filters": "Filters",
+    "reset": "Reset filters",
+    "inStockOnly": "In stock only",
+    "priceRange": "Price Range",
+    "colorFinish": "Color / Finish",
+    "sortBy": "Sort by",
+    "sortFeatured": "Featured",
+    "sortPriceAsc": "Price: Low to High",
+    "sortPriceDesc": "Price: High to Low",
+    "sortNewest": "Newest",
+    "emptyTitle": "No matching gear found",
+    "emptyBody": "Try clearing a filter or searching in English, Bengali, or Banglish.",
+    "onlyLeft": "Only {count} left",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock",
+    "addToCart": "Add to Cart",
+    "added": "Added",
+    "compare": "Compare",
+    "comparing": "In Compare",
+    "view360": "360° View"
+  },
+  "cart": {
+    "title": "Your Setup Cart",
+    "emptyTitle": "Your cart is empty",
+    "emptyBody": "Explore 24 curated studio essentials or load a 10% compatible preset bundle.",
+    "freeShippingProgress": "Add {amount} more for free studio courier",
+    "freeShippingUnlocked": "Free studio courier unlocked",
+    "subtotal": "Subtotal",
+    "bundleDiscount": "Compatible Bundle (10%)",
+    "couponDiscount": "Coupon ({code})",
+    "total": "Estimated Total",
+    "couponPlaceholder": "Promo code (WELCOME10, DESK15, BDT500)",
+    "apply": "Apply",
+    "remove": "Remove",
+    "checkoutCta": "Proceed to Checkout"
+  },
+  "pdp": {
+    "backToCatalog": "Back to Catalog",
+    "selectVariant": "Finish & Color",
+    "compatibilitySpecs": "Engineering & Compatibility Specs",
+    "reviewSummaryTitle": "AI Verified Review Summary",
+    "buyersLove": "Buyers Love",
+    "thingsToNote": "Things to Note",
+    "reviewsTitle": "Verified Customer Reviews",
+    "alertTitle": "Notify Me on Restock or Price Drop",
+    "alertSubtitle": "Receive a single Resend email the moment this variant restocks or hits your target price.",
+    "notifyBtn": "Set Alert",
+    "drag360Hint": "Drag left or right to rotate 360° turntable"
+  },
+  "builder": {
+    "title": "Interactive Desk Compatibility Visualizer",
+    "subtitle": "Mix a desk, monitor arm, task light, keyboard, and dock/charger to verify physical clamp fit, USB-C PD wattage headroom, and finish harmony in real time.",
+    "scoreLabel": "Compatibility Score",
+    "addAllBundle": "Add Compatible Setup to Cart"
+  },
+  "checkout": {
+    "title": "Single-Page Checkout",
+    "shippingTitle": "Shipping Details",
+    "paymentTitle": "Payment Gateway",
+    "stripeLabel": "Stripe Checkout (USD — Global Cards)",
+    "sslcLabel": "SSLCommerz / bKash Sandbox (BDT — Bangladesh)",
+    "giftNoteLabel": "Optional Setup / Gift Note (printed on PDF invoice)",
+    "placeOrder": "Pay & Confirm Order"
+  },
+  "account": {
+    "title": "Customer Account",
+    "ordersTab": "Orders & Timeline",
+    "wishlistTab": "Wishlist",
+    "addressesTab": "Saved Addresses",
+    "alertsTab": "Stock Alerts",
+    "aiHistoryTab": "AI Sessions",
+    "downloadInvoice": "Download PDF Invoice"
+  },
+  "track": {
+    "title": "Track Your Order",
+    "subtitle": "Enter your KovaDesk order number and checkout email — no login required.",
+    "lookupBtn": "Track Order"
+  }
+}

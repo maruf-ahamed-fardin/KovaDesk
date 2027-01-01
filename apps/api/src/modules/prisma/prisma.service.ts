@@ -6,16 +6,16 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private readonly logger = new Logger(PrismaService.name);
 
   async onModuleInit(): Promise<void> {
-    try {
-      await this.$connect();
-      this.logger.log("Connected to PostgreSQL via Prisma");
-    } catch (error) {
-      this.logger.warn(
-        `PostgreSQL connection deferred until database is reachable: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      );
-    }
+    // Attempt an eager warmup without blocking server startup if DB is still booting.
+    void this.$connect()
+      .then(() => this.logger.log("Connected to PostgreSQL via Prisma"))
+      .catch((error: unknown) => {
+        this.logger.warn(
+          `PostgreSQL connection deferred until database is reachable: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      });
   }
 
   async onModuleDestroy(): Promise<void> {
