@@ -1,6 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { Currency, Prisma } from "@prisma/client";
+import { AiStatus, Currency, Locale, Prisma } from "@prisma/client";
 import type { AuthenticatedUser } from "../../common";
+import { QueuesService } from "../../queues/queues.module";
+import { formatVectorSql } from "../ai/embeddings.service";
+import { GeminiService } from "../ai/gemini.service";
+import { normalizeSearchQuery } from "../ai/lang-normalizer";
+import { AiTelemetryService } from "../ai/telemetry.service";
 import { AuditService } from "../audit/audit.module";
 import { CompatibilityService } from "../compatibility/compatibility.service";
 import { PrismaService } from "../prisma/prisma.service";
@@ -16,6 +21,9 @@ export class ProductsService {
     private readonly prisma: PrismaService,
     private readonly compatibility: CompatibilityService,
     private readonly audit: AuditService,
+    private readonly gemini: GeminiService,
+    private readonly telemetry: AiTelemetryService,
+    private readonly queues: QueuesService,
   ) {}
 
   async findAll(query: QueryProductsDto) {
@@ -54,34 +62,60 @@ export class ProductsService {
       };
     }
 
-    // Use PostgreSQL tsvector full-text search when query text is provided
+    // Hybrid RRF Search (pgvector 768-dim cosine + PostgreSQL tsvector) with EN/BN/Banglish intent
+    const searchStart = Date.now();
     let rankedIds: string[] | null = null;
+    let normalizedMeta: ReturnType<typeof normalizeSearchQuery> | null = null;
+
     if (query.q && query.q.trim().length > 0) {
-      const qTrimmed = query.q.trim();
+      normalizedMeta = normalizeSearchQuery(query.q);
+      const qTrimmed = normalizedMeta.searchText || query.q.trim();
+
+      if (query.max === undefined) {
+        if (currency === Currency.BDT && normalizedMeta.extractedBudgetBdt) {
+          where.basePriceBdt = {
+            ...(typeof where.basePriceBdt === "object" && where.basePriceBdt ? where.basePriceBdt : {}),
+            lte: normalizedMeta.extractedBudgetBdt,
+          };
+        } else if (currency === Currency.USD && normalizedMeta.extractedBudgetUsd) {
+          where.basePriceUsd = {
+            ...(typeof where.basePriceUsd === "object" && where.basePriceUsd ? where.basePriceUsd : {}),
+            lte: normalizedMeta.extractedBudgetUsd,
+          };
+        }
+      }
+
       try {
-        const rows = await this.prisma.$queryRaw<Array<{ product_id: string }>>`
-          SELECT product_id FROM search_products_rrf(${qTrimmed}, NULL, 24, 60)
-        `;
+        const queryVec = await this.gemini.embedText768(qTrimmed);
+        const rows = queryVec
+          ? await this.prisma.$queryRaw<Array<{ product_id: string }>>`
+              SELECT product_id
+              FROM search_products_rrf(${qTrimmed}, ${formatVectorSql(queryVec)}::vector, 24, 60)
+            `
+          : await this.prisma.$queryRaw<Array<{ product_id: string }>>`
+              SELECT product_id FROM search_products_rrf(${qTrimmed}, NULL, 24, 60)
+            `;
+
         if (rows.length > 0) {
           rankedIds = rows.map((r) => r.product_id);
           where.id = { in: rankedIds };
         } else {
-          // Graceful substring fallback for partial / Banglish tokens
-          where.OR = [
-            { titleEn: { contains: qTrimmed, mode: "insensitive" } },
-            { titleBn: { contains: qTrimmed, mode: "insensitive" } },
-            { descEn: { contains: qTrimmed, mode: "insensitive" } },
-            { descBn: { contains: qTrimmed, mode: "insensitive" } },
-            { slug: { contains: qTrimmed, mode: "insensitive" } },
-            { tags: { has: qTrimmed.toLowerCase() } },
-          ];
+          const fallbackTokens = qTrimmed.split(/\s+/).filter((t) => t.length >= 2).slice(0, 6);
+          where.OR = fallbackTokens.flatMap((tok) => [
+            { titleEn: { contains: tok, mode: "insensitive" } },
+            { titleBn: { contains: tok, mode: "insensitive" } },
+            { descEn: { contains: tok, mode: "insensitive" } },
+            { descBn: { contains: tok, mode: "insensitive" } },
+            { slug: { contains: tok, mode: "insensitive" } },
+            { tags: { has: tok.toLowerCase() } },
+          ]);
         }
       } catch {
         where.OR = [
-          { titleEn: { contains: qTrimmed, mode: "insensitive" } },
-          { titleBn: { contains: qTrimmed, mode: "insensitive" } },
-          { descEn: { contains: qTrimmed, mode: "insensitive" } },
-          { slug: { contains: qTrimmed, mode: "insensitive" } },
+          { titleEn: { contains: query.q.trim(), mode: "insensitive" } },
+          { titleBn: { contains: query.q.trim(), mode: "insensitive" } },
+          { descEn: { contains: query.q.trim(), mode: "insensitive" } },
+          { slug: { contains: query.q.trim(), mode: "insensitive" } },
         ];
       }
     }
@@ -157,6 +191,19 @@ export class ProductsService {
     if (rankedIds && (!query.sort || query.sort === "featured")) {
       const rankMap = new Map(rankedIds.map((id, idx) => [id, idx]));
       mapped.sort((a, b) => (rankMap.get(a.id) ?? 999) - (rankMap.get(b.id) ?? 999));
+    }
+
+    if (normalizedMeta) {
+      void this.telemetry.record({
+        endpoint: "GET /products",
+        locale: query.locale ?? Locale.en,
+        detectedLang: normalizedMeta.detectedLang,
+        queryText: normalizedMeta.original,
+        toolsCalled: ["hybrid_rrf_search"],
+        resultCount: mapped.length,
+        totalLatencyMs: Date.now() - searchStart,
+        status: AiStatus.OK,
+      });
     }
 
     return {
@@ -450,6 +497,8 @@ export class ProductsService {
       metadata: { slug: product.slug },
     });
 
+    void this.queues.enqueueEmbedding(product.id);
+
     return product;
   }
 
@@ -478,6 +527,8 @@ export class ProductsService {
       entityType: "PRODUCT",
       entityId: updated.id,
     });
+
+    void this.queues.enqueueEmbedding(updated.id);
 
     return updated;
   }

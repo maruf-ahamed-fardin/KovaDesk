@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeftRight,
+  Camera,
   Heart,
   Search,
   ShoppingBag,
@@ -34,6 +35,7 @@ export function Navbar({ locale }: { locale: Locale }) {
     setCartOpen,
     setCompareOpen,
     setCommandOpen,
+    setVisualSearchOpen,
     openAssistant,
     demoLogin,
     signOut,
@@ -137,6 +139,17 @@ export function Navbar({ locale }: { locale: Locale }) {
             {currency === "USD" ? "$ USD" : "৳ BDT"}
           </button>
 
+          {/* Visual Desk Search */}
+          <button
+            type="button"
+            onClick={() => setVisualSearchOpen(true)}
+            className="hidden items-center gap-1 rounded-md border border-border bg-white px-2 py-1.5 text-xs font-medium text-ink transition hover:bg-secondary sm:inline-flex"
+            title={locale === "bn" ? "ডেস্কের ছবি দিয়ে খুঁজুন" : "Visual Desk Photo Search"}
+            aria-label="Visual Desk Search"
+          >
+            <Camera className="h-3.5 w-3.5 text-accent" />
+          </button>
+
           {/* AI Advisor */}
           <button
             type="button"
@@ -212,6 +225,15 @@ export function Navbar({ locale }: { locale: Locale }) {
                     >
                       {t("account")}
                     </Link>
+                    {user.role === "ADMIN" && (
+                      <Link
+                        href={`/${locale}/admin`}
+                        onClick={() => setAccountOpen(false)}
+                        className="block rounded-lg px-2.5 py-2 text-xs font-semibold text-accent hover:bg-indigo-50"
+                      >
+                        Admin Portal & AI Ops
+                      </Link>
+                    )}
                     <Link
                       href={`/${locale}/track`}
                       onClick={() => setAccountOpen(false)}

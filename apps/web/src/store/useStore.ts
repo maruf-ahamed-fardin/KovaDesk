@@ -82,12 +82,14 @@ interface KovaStoreState {
   compareOpen: boolean;
   commandOpen: boolean;
   assistantOpen: boolean;
+  visualSearchOpen: boolean;
   assistantInitialPrompt: string;
 
   setCurrency: (c: Currency) => void;
   setCartOpen: (v: boolean) => void;
   setCompareOpen: (v: boolean) => void;
   setCommandOpen: (v: boolean) => void;
+  setVisualSearchOpen: (v: boolean) => void;
   openAssistant: (prompt?: string) => void;
   setAssistantOpen: (v: boolean) => void;
 
@@ -238,12 +240,14 @@ export const useStore = create<KovaStoreState>()(
       compareOpen: false,
       commandOpen: false,
       assistantOpen: false,
+      visualSearchOpen: false,
       assistantInitialPrompt: "",
 
       setCurrency: (currency) => set({ currency }),
       setCartOpen: (cartOpen) => set({ cartOpen }),
       setCompareOpen: (compareOpen) => set({ compareOpen }),
       setCommandOpen: (commandOpen) => set({ commandOpen }),
+      setVisualSearchOpen: (visualSearchOpen) => set({ visualSearchOpen }),
       openAssistant: (prompt = "") => set({ assistantOpen: true, assistantInitialPrompt: prompt }),
       setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
 

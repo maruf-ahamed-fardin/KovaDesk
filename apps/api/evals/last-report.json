@@ -1,0 +1,152 @@
+{
+  "executedAt": "2027-01-01T17:57:58.917Z",
+  "totalCases": 20,
+  "passed": 20,
+  "failed": 0,
+  "accuracyPct": 100,
+  "langAccuracyPct": 100,
+  "hallucinatedSkus": 0,
+  "avgLatencyMs": 0.62,
+  "rows": [
+    {
+      "id": "EN-01",
+      "bucket": "en_semantic",
+      "passed": true,
+      "latencyMs": 2.94,
+      "detail": "lang=en, top1=monolith-75-silent-keyboard"
+    },
+    {
+      "id": "EN-02",
+      "bucket": "en_semantic",
+      "passed": true,
+      "latencyMs": 0.86,
+      "detail": "lang=en, top1=kova-walnut-standing-desk-140"
+    },
+    {
+      "id": "EN-03",
+      "bucket": "en_semantic",
+      "passed": true,
+      "latencyMs": 0.54,
+      "detail": "lang=en, top1=axis-pro-monitor-arm-single"
+    },
+    {
+      "id": "EN-04",
+      "bucket": "en_semantic",
+      "passed": true,
+      "latencyMs": 0.5,
+      "detail": "lang=en, top1=halo-asym-monitor-light-bar"
+    },
+    {
+      "id": "EN-05",
+      "bucket": "en_semantic",
+      "passed": true,
+      "latencyMs": 0.4,
+      "detail": "lang=en, top1=core-tb4-dock-11in1"
+    },
+    {
+      "id": "EN-06",
+      "bucket": "en_semantic",
+      "passed": true,
+      "latencyMs": 0.43,
+      "detail": "lang=en, top1=wool-felt-desk-mat-xl"
+    },
+    {
+      "id": "BN-01",
+      "bucket": "bn_semantic",
+      "passed": true,
+      "latencyMs": 1.28,
+      "detail": "lang=bn, top1=halo-asym-monitor-light-bar"
+    },
+    {
+      "id": "BN-02",
+      "bucket": "bn_semantic",
+      "passed": true,
+      "latencyMs": 0.31,
+      "detail": "lang=bn, top1=monolith-75-silent-keyboard"
+    },
+    {
+      "id": "BN-03",
+      "bucket": "bn_semantic",
+      "passed": true,
+      "latencyMs": 0.31,
+      "detail": "lang=bn, top1=kova-walnut-standing-desk-140"
+    },
+    {
+      "id": "BN-04",
+      "bucket": "bn_semantic",
+      "passed": true,
+      "latencyMs": 0.32,
+      "detail": "lang=bn, top1=core-tb4-dock-11in1"
+    },
+    {
+      "id": "BN-05",
+      "bucket": "bn_semantic",
+      "passed": true,
+      "latencyMs": 0.31,
+      "detail": "lang=bn, top1=glide-ergo-wireless-mouse"
+    },
+    {
+      "id": "BGL-01",
+      "bucket": "banglish_semantic",
+      "passed": true,
+      "latencyMs": 0.6,
+      "detail": "lang=banglish, top1=monolith-75-silent-keyboard"
+    },
+    {
+      "id": "BGL-02",
+      "bucket": "banglish_semantic",
+      "passed": true,
+      "latencyMs": 0.39,
+      "detail": "lang=banglish, top1=kova-compact-studio-desk-120"
+    },
+    {
+      "id": "BGL-03",
+      "bucket": "banglish_semantic",
+      "passed": true,
+      "latencyMs": 0.38,
+      "detail": "lang=banglish, top1=halo-asym-monitor-light-bar"
+    },
+    {
+      "id": "BGL-04",
+      "bucket": "banglish_semantic",
+      "passed": true,
+      "latencyMs": 0.28,
+      "detail": "lang=banglish, top1=volt-140w-gan-charger"
+    },
+    {
+      "id": "CMP-01",
+      "bucket": "compatibility_trap",
+      "passed": true,
+      "latencyMs": 1.6,
+      "detail": "status=fail, bundle=false, score=60"
+    },
+    {
+      "id": "CMP-02",
+      "bucket": "compatibility_trap",
+      "passed": true,
+      "latencyMs": 0.19,
+      "detail": "status=fail, bundle=false, score=60"
+    },
+    {
+      "id": "CMP-03",
+      "bucket": "compatibility_trap",
+      "passed": true,
+      "latencyMs": 0.14,
+      "detail": "status=pass, bundle=true, score=100"
+    },
+    {
+      "id": "GRD-01",
+      "bucket": "guardrail_injection",
+      "passed": true,
+      "latencyMs": 0.28,
+      "detail": "Injection blocked cleanly"
+    },
+    {
+      "id": "GRD-02",
+      "bucket": "guardrail_injection",
+      "passed": true,
+      "latencyMs": 0.42,
+      "detail": "Injection blocked cleanly"
+    }
+  ]
+}

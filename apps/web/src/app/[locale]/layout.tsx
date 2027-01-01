@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AssistantDrawer } from "@/components/ai/AssistantDrawer";
+import { VisualSearchModal } from "@/components/ai/VisualSearchModal";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { CommandPalette } from "@/components/store/CommandPalette";
 import { CompareDrawer } from "@/components/store/CompareDrawer";
@@ -89,9 +90,13 @@ export default async function LocaleLayout({
   return (
     <html
       lang={typedLocale}
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${inter.variable} ${notoBengali.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-canvas font-sans text-ink">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col bg-canvas font-sans text-ink"
+      >
         <NextIntlClientProvider messages={messages}>
           <Navbar locale={typedLocale} />
           <main className="flex-1">{children}</main>
@@ -100,6 +105,7 @@ export default async function LocaleLayout({
           <CompareDrawer locale={typedLocale} />
           <CommandPalette locale={typedLocale} />
           <AssistantDrawer locale={typedLocale} />
+          <VisualSearchModal locale={typedLocale} />
         </NextIntlClientProvider>
       </body>
     </html>
